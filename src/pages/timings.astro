@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import HoursTable from '../components/HoursTable.astro';
+import { temple, services } from '../data/temple';
+---
+
+<Base title="Timings & Services" description={`Opening hours, daily rituals, special poojas, nitya seva and seva sponsorships at ${temple.name}, Pickering.`}>
+  <PageHead title="Timings & Services" subtitle="Darshan hours, poojas and seva" />
+
+  <section class="section">
+    <div class="container grid grid-2 top">
+      <div data-reveal><HoursTable /></div>
+      <div data-reveal>
+        <p class="eyebrow">Before you visit</p>
+        <h2>Visiting the Temple</h2>
+        <ul class="tips">
+          <li>Please remove footwear before entering the shrine.</li>
+          <li>Modest, traditional attire is appreciated.</li>
+          <li>Fridays are special days for Sri Mahalakshmi. The temple opens at 7:00 AM.</li>
+          <li>Hours can change on festival days. Call or WhatsApp <a href={`tel:${temple.phoneE164}`}>{temple.phone}</a> to confirm.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="seva">
+    <div class="container">
+      <div class="center" data-reveal>
+        <p class="eyebrow">Poojas & Seva</p>
+        <h2>Services</h2>
+        <div class="divider"></div>
+        <p class="lead">To book a pooja or sponsor a seva, call or WhatsApp the temple. The priest will confirm the date, time and details.</p>
+      </div>
+      <div class="grid grid-3" style="margin-top:28px">
+        {
+          services.map((s) => (
+            <article class="card" data-reveal data-tilt="8">
+              <div class="icon pop">{s.icon}</div>
+              <h3 class="pop">{s.title}</h3>
+              <p>{s.text}</p>
+            </article>
+          ))
+        }
+      </div>
+      <div class="btn-row" style="justify-content:center;margin-top:32px" data-reveal>
+        <a class="btn btn-primary" href={`${temple.whatsapp}?text=${encodeURIComponent('Namaste, I would like to book a pooja / seva at the temple.')}`} target="_blank" rel="noopener">Book via WhatsApp</a>
+        <a class="btn btn-outline" href={`tel:${temple.phoneE164}`}>Call {temple.phone}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .top { align-items: start; gap: 40px; }
+  .tips { padding-left: 1.2em; }
+  .tips li { margin-bottom: .6em; }
+  .tips li::marker { color: var(--gold); font-size: 1.2em; }
+</style>

@@ -1,0 +1,191 @@
+---
+// "Divine Darshan": photos on a rotating 3D ring with a reflective floor.
+// Drag / swipe to spin, click a photo to open it full screen.
+import { getImage } from 'astro:assets';
+import { deityImages } from '../data/gallery';
+
+const thumbs = await Promise.all(
+  deityImages.map(async (d) => ({
+    caption: d.caption,
+    thumb: (await getImage({ src: d.src, width: 480, format: 'webp' })).src,
+    full: (await getImage({ src: d.src, width: 1400, format: 'webp' })).src,
+  })),
+);
+// Repeat photos so the ring always has enough panels to look full.
+const MIN = 10;
+const ring = thumbs.length
+  ? Array.from({ length: Math.max(MIN, thumbs.length) }, (_, i) => ({ ...thumbs[i % thumbs.length], idx: i % thumbs.length }))
+  : [];
+---
+
+{
+  ring.length > 0 && (
+    <section class="darshan" id="darshan">
+      <div class="container center" data-reveal>
+        <p class="eyebrow">Darshan</p>
+        <h2>Divine Darshan</h2>
+        <div class="divider" />
+        <p class="lead">Drag or swipe to turn. Tap a photo to see it full screen.</p>
+      </div>
+      <div class="stage" data-ring-stage>
+        <div class="ring" style={`--n:${ring.length}`}>
+          {ring.map((p, i) => (
+            <button class="panel" style={`--i:${i}`} data-idx={p.idx} aria-label={`View photo: ${p.caption}`} tabindex={i < thumbs.length ? 0 : -1}>
+              <img src={p.thumb} alt={i < thumbs.length ? p.caption : ''} loading="lazy" draggable="false" />
+              <span class="cap">{p.caption}</span>
+            </button>
+          ))}
+        </div>
+        <div class="floor" aria-hidden="true" />
+      </div>
+
+      <dialog class="lightbox" data-lightbox>
+        <button class="lb-close" aria-label="Close">×</button>
+        <button class="lb-nav prev" aria-label="Previous photo">‹</button>
+        <figure>
+          <img alt="" />
+          <figcaption />
+        </figure>
+        <button class="lb-nav next" aria-label="Next photo">›</button>
+      </dialog>
+      <script type="application/json" data-photos set:html={JSON.stringify(thumbs.map(({ full, caption }) => ({ full, caption })))} />
+    </section>
+  )
+}
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-ring-stage]');
+  if (stage) {
+    const ring = stage.querySelector<HTMLElement>('.ring')!;
+    const panels = [...ring.querySelectorAll<HTMLButtonElement>('.panel')];
+    const n = panels.length;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const layout = () => {
+      const w = panels[0].offsetWidth;
+      const r = Math.round(w / 2 / Math.tan(Math.PI / n) * 1.04);
+      ring.style.setProperty('--r', `${r}px`);
+    };
+    layout();
+    addEventListener('resize', layout);
+
+    let angle = 0, vel = reduce ? 0 : 0.12, dragging = false, lastX = 0, moved = 0, hover = false, visible = true;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(stage);
+    stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+    stage.addEventListener('pointerleave', () => (hover = false));
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true; lastX = e.clientX; moved = 0;
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
+      vel = dx * 0.25; angle += vel;
+    });
+    const end = () => (dragging = false);
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+
+    const tick = () => {
+      if (visible && !dragging) {
+        const cruise = reduce ? 0 : hover ? 0.02 : 0.12;
+        vel += (cruise - vel) * 0.03;
+        angle += vel;
+      }
+      ring.style.setProperty('--angle', `${angle}deg`);
+      // Fade panels facing away so the front reads clearly.
+      panels.forEach((p, i) => {
+        const a = ((((i * 360) / n + angle) % 360) + 360) % 360;
+        const facing = Math.cos((a * Math.PI) / 180);
+        p.style.setProperty('--facing', String(Math.max(0, facing)));
+      });
+      requestAnimationFrame(tick);
+    };
+    tick();
+
+    // Lightbox
+    const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const photos: { full: string; caption: string }[] = JSON.parse(document.querySelector('[data-photos]')!.textContent!);
+    const img = dlg.querySelector('img')!;
+    const cap = dlg.querySelector('figcaption')!;
+    let cur = 0;
+    const show = (i: number) => {
+      cur = (i + photos.length) % photos.length;
+      img.src = photos[cur].full; img.alt = photos[cur].caption; cap.textContent = photos[cur].caption;
+    };
+    panels.forEach((p) => p.addEventListener('click', (e) => {
+      if (moved > 8) { e.preventDefault(); return; }
+      show(Number(p.dataset.idx)); dlg.showModal();
+    }));
+    dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.prev')!.addEventListener('click', () => show(cur - 1));
+    dlg.querySelector('.next')!.addEventListener('click', () => show(cur + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+  }
+</script>
+
+<style>
+  .darshan {
+    padding: clamp(56px, 8vw, 96px) 0 clamp(40px, 6vw, 72px); overflow: hidden; color: #fff;
+    background:
+      radial-gradient(ellipse at 50% 75%, rgba(232, 137, 29, .35), transparent 60%),
+      linear-gradient(180deg, #2a0707, #4a0f0f 60%, #2a0707);
+  }
+  .darshan h2 { color: #fff; }
+  .darshan .lead { color: #f2dcc7; }
+  .stage {
+    --w: 230px; --h: 310px;
+    position: relative; height: calc(var(--h) + 150px); margin-top: 18px;
+    perspective: 1400px; perspective-origin: 50% 30%;
+    touch-action: pan-y; cursor: grab; user-select: none;
+  }
+  .stage:active { cursor: grabbing; }
+  .ring {
+    position: absolute; left: 50%; top: 30px; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2);
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--r, 400px) * -1)) rotateX(-6deg) rotateY(var(--angle, 0deg));
+  }
+  .panel {
+    position: absolute; inset: 0; padding: 0; border: 0; cursor: pointer; background: #3a0b0b;
+    border-radius: 120px 120px 14px 14px; overflow: hidden;
+    transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--r, 400px));
+    outline: 3px solid #d9a521; outline-offset: -3px;
+    box-shadow: 0 0 calc(var(--facing, 0) * 40px) rgba(255, 196, 92, calc(var(--facing, 0) * .6));
+    filter: brightness(calc(.45 + var(--facing, 0) * .6));
+    -webkit-box-reflect: below 10px linear-gradient(transparent 72%, rgba(255, 255, 255, .22));
+    backface-visibility: hidden;
+  }
+  .panel img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; pointer-events: none; }
+  .panel:focus-visible { outline: 4px solid #fff; }
+  .cap {
+    position: absolute; inset: auto 0 0; padding: 26px 10px 10px; font-family: var(--serif); font-size: 1.15rem; font-weight: 700;
+    background: linear-gradient(transparent, rgba(42, 7, 7, .9)); color: var(--gold-soft);
+    opacity: var(--facing, 0);
+  }
+  .floor {
+    position: absolute; left: 50%; bottom: 10px; width: min(900px, 120%); height: 120px; translate: -50% 0;
+    background: radial-gradient(ellipse at center, rgba(242, 213, 138, .35), transparent 65%);
+    filter: blur(6px); pointer-events: none;
+  }
+
+  .lightbox { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+  .lightbox[open] { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
+  .lightbox::backdrop { background: rgba(20, 4, 4, .92); backdrop-filter: blur(4px); }
+  .lightbox figure { margin: 0; display: grid; justify-items: center; gap: 12px; }
+  .lightbox img { max-width: min(92vw, 1100px); max-height: 82vh; object-fit: contain; border-radius: 12px; border: 3px solid #d9a521; box-shadow: 0 0 60px rgba(255, 190, 80, .35); }
+  .lightbox figcaption { color: var(--gold-soft); font-family: var(--serif); font-size: 1.4rem; }
+  .lb-close, .lb-nav { background: rgba(255, 255, 255, .1); color: #fff; border: 1px solid rgba(255, 255, 255, .3); border-radius: 50%; width: 48px; height: 48px; font-size: 1.8rem; line-height: 1; cursor: pointer; margin: 12px; }
+  .lb-close { position: fixed; top: 12px; right: 12px; }
+  .lb-nav:hover, .lb-close:hover { background: rgba(255, 255, 255, .22); }
+
+  @media (max-width: 600px) {
+    .stage { --w: 160px; --h: 220px; perspective: 900px; }
+    .lightbox[open] { grid-template-columns: 1fr; }
+    .lb-nav { position: fixed; bottom: 16px; }
+    .lb-nav.prev { left: 16px; } .lb-nav.next { right: 16px; }
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getImage } from 'astro:assets';
+import { temple, hours, fullAddress } from '../data/temple';
+import { mainDeity } from '../data/gallery';
+const ogImage = mainDeity ? (await getImage({ src: mainDeity.src, width: 1200, format: 'jpg' })).src : '/favicon.svg';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = `${temple.name} (${temple.altNames.join(' / ')}) in Pickering, Ontario. Daily rituals, special poojas, nitya seva, prasadam and festivals.`,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${temple.name}` : `${temple.name} | Pickering, Ontario`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HinduTemple',
+  name: temple.name,
+  alternateName: temple.altNames,
+  url: Astro.site?.toString(),
+  telephone: temple.phoneE164,
+  email: temple.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: temple.address.street,
+    addressLocality: temple.address.city,
+    addressRegion: temple.address.region,
+    postalCode: temple.address.postalCode,
+    addressCountry: temple.address.country,
+  },
+  openingHoursSpecification: hours.flatMap((h) =>
+    h.slots.map(([opens, closes]) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: dayNames[h.day],
+      opens,
+      closes,
+    })),
+  ),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#7a1f1f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+    <meta name="geo.placename" content={fullAddress} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;500;600&family=Tiro+Devanagari+Sanskrit&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/effects';
+    </script>
+  </body>
+</html>

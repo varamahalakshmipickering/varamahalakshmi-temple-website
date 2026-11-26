@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { temple, donation, fullAddress } from '../data/temple';
+---
+
+<Base title="Donate" description={`Support ${temple.name} in Pickering. Donations sustain daily worship, festivals and prasadam.`}>
+  <PageHead title="Support the Temple" subtitle="Your offering is your seva to Amma" />
+
+  <section class="section">
+    <div class="container">
+      <div class="center" data-reveal>
+        <p class="lead">{donation.note}</p>
+        <div class="divider"></div>
+      </div>
+      <div class="grid grid-3">
+        <article class="card" data-reveal data-tilt="8">
+          <div class="icon pop">🛕</div>
+          <h3 class="pop">In Person</h3>
+          <p>Make your offering at the temple during opening hours.</p>
+          <p class="small">{fullAddress}</p>
+        </article>
+        {
+          donation.etransferEmail ? (
+            <article class="card" data-reveal data-tilt="8">
+              <div class="icon pop">💳</div>
+              <h3 class="pop">Interac e-Transfer</h3>
+              <p>Send an e-Transfer to:</p>
+              <p><strong>{donation.etransferEmail}</strong></p>
+              <p class="small">Add your name and purpose (e.g. “Friday seva”) in the message.</p>
+            </article>
+          ) : (
+            <article class="card" data-reveal data-tilt="8">
+              <div class="icon pop">💳</div>
+              <h3 class="pop">e-Transfer & Other Options</h3>
+              <p>Contact the temple for e-Transfer details and other ways to give.</p>
+              <a class="btn btn-outline" href={`mailto:${temple.email}?subject=${encodeURIComponent('Donation enquiry')}`}>Email the temple</a>
+            </article>
+          )
+        }
+        <article class="card" data-reveal data-tilt="8">
+          <div class="icon pop">🌼</div>
+          <h3 class="pop">Sponsor a Seva</h3>
+          <p>Sponsor a pooja, festival, alankaram or prasadam in your family’s name.</p>
+          <a class="btn btn-primary" href={`${temple.whatsapp}?text=${encodeURIComponent('Namaste, I would like to sponsor a seva at the temple.')}`} target="_blank" rel="noopener">Ask on WhatsApp</a>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .small { font-size: .9rem; color: var(--muted); }
+</style>

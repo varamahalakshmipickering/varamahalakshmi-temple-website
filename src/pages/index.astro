@@ -1,0 +1,221 @@
+---
+import Base from '../layouts/Base.astro';
+import HoursTable from '../components/HoursTable.astro';
+import Shrine from '../components/Shrine.astro';
+import Toranam from '../components/Toranam.astro';
+import DarshanRing from '../components/DarshanRing.astro';
+import { Image } from 'astro:assets';
+import { deityImages, mainDeity } from '../data/gallery';
+import { temple, services, events, announcement, fullAddress, mapsLink, mapsEmbed } from '../data/temple';
+---
+
+<Base>
+  {
+    announcement.text && (
+      <div class="announce">
+        <div class="container">
+          <span>🪔 {announcement.text}</span>
+          {announcement.link && <a href={announcement.link}>{announcement.linkLabel} →</a>}
+        </div>
+      </div>
+    )
+  }
+
+  <section class="hero">
+    <Toranam />
+    <div class="hero-mandala" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="hero-deva">{temple.invocation}</p>
+        <h1>{temple.name}</h1>
+        <p class="hero-sub">
+          {temple.altNames[1]} · Pickering, Ontario
+        </p>
+        <p class="hero-text">
+          Welcome to the home of Sri Mahalakshmi in the Durham Region. Come for darshan, daily rituals, special poojas and prasadam.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-gold" href="/timings/">Temple Timings</a>
+          <a class="btn btn-ghost" href={mapsLink} target="_blank" rel="noopener">Get Directions</a>
+        </div>
+      </div>
+      <Shrine />
+    </div>
+    <a href="#welcome" class="scroll-cue" aria-label="Scroll down"><span></span></a>
+  </section>
+
+  <section class="section" id="welcome">
+    <div class="container grid grid-2 welcome">
+      <div data-reveal>
+        <p class="eyebrow">Welcome</p>
+        <h2>The goddess of prosperity, grace and abundance</h2>
+        <p class="lead">
+          {temple.name}, also known as {temple.altNames.join(' and ')}, is a place of worship for devotees of Sri Mahalakshmi in Pickering and across the Greater Toronto Area.
+        </p>
+        <p>
+          Daily rituals, nitya seva and special poojas are held throughout the week, and prasadam is shared with devotees. All are welcome.
+        </p>
+        <a class="btn btn-primary" href="/about/">About the Temple</a>
+      </div>
+      {
+        (deityImages[1] ?? mainDeity) && (
+          <div class="photo-frame" data-reveal data-tilt="7">
+            <Image src={(deityImages[1] ?? mainDeity).src} alt={(deityImages[1] ?? mainDeity).caption} widths={[480, 720, 1000]} sizes="(max-width: 700px) 92vw, 540px" />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <DarshanRing />
+
+  <section class="section">
+    <div class="container grid grid-2 align-start">
+      <div data-reveal>
+        <HoursTable />
+      </div>
+      <div data-reveal>
+        <p class="eyebrow">Seva & Worship</p>
+        <h2>Services at the Temple</h2>
+        <div class="svc-list">
+          {
+            services.map((s) => (
+              <div class="svc" data-tilt="6">
+                <span class="svc-icon">{s.icon}</span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <a class="btn btn-outline" href="/timings/">All services →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section festivals">
+    <div class="container">
+      <div class="center" data-reveal>
+        <p class="eyebrow">Utsavams</p>
+        <h2>Festivals & Celebrations</h2>
+        <div class="divider"></div>
+      </div>
+      <div class="grid grid-3">
+        {
+          events.slice(0, 3).map((e) => (
+            <article class="card fest" data-reveal data-tilt="8">
+              <p class="fest-when pop">{e.date ? new Date(e.date + 'T12:00').toDateString() : e.season}</p>
+              <h3 class="pop">{e.title}</h3>
+              <p>{e.text}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="center" style="margin-top:28px"><a class="btn btn-gold" href="/events/">All festivals →</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid grid-2 align-start">
+      <div data-reveal>
+        <p class="eyebrow">Visit Us</p>
+        <h2>Find the Temple</h2>
+        <p class="lead">{fullAddress}</p>
+        <ul class="list-plain">
+          <li>📞 <a href={`tel:${temple.phoneE164}`}>{temple.phone}</a></li>
+          <li>💬 <a href={temple.whatsapp} target="_blank" rel="noopener">WhatsApp the temple</a></li>
+          <li>✉️ <a href={`mailto:${temple.email}`}>{temple.email}</a></li>
+        </ul>
+        <div class="btn-row" style="margin-top:18px">
+          <a class="btn btn-primary" href={mapsLink} target="_blank" rel="noopener">Get Directions</a>
+          <a class="btn btn-outline" href="/contact/">Contact</a>
+        </div>
+      </div>
+      <div data-reveal>
+        <iframe class="map" src={mapsEmbed} title={`Map to ${temple.name}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="donate-band">
+    <div class="container center" data-reveal>
+      <p class="eyebrow">Support the Temple</p>
+      <h2>Become a part of Amma’s seva</h2>
+      <p class="lead">Your offerings sustain daily worship, festivals, prasadam and the care of the temple.</p>
+      <div class="btn-row" style="justify-content:center">
+        <a class="btn btn-gold" href="/donate/">Donate</a>
+        <a class="btn btn-ghost" href="/timings/#seva">Sponsor a Seva</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { mountLotus } from '../scripts/lotus';
+  const el = document.getElementById('lotus');
+  const canWebGL = (() => {
+    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  })();
+  if (el && canWebGL) mountLotus(el, { pedestal: !!document.querySelector('.shrine') });
+</script>
+
+<style>
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    min-height: min(88vh, 760px); display: flex; align-items: center;
+    background:
+      radial-gradient(ellipse at 70% 55%, rgba(232,137,29,.35), transparent 55%),
+      radial-gradient(ellipse at 15% 20%, rgba(201,151,28,.25), transparent 50%),
+      linear-gradient(160deg, #2a0707 0%, #561313 45%, #7a1f1f 100%);
+  }
+  .hero-mandala {
+    position: absolute; width: 900px; height: 900px; right: -220px; top: 50%; translate: 0 -50%;
+    background: repeating-conic-gradient(from 0deg, rgba(242,213,138,.07) 0 6deg, transparent 6deg 12deg);
+    border-radius: 50%; animation: spin 120s linear infinite; pointer-events: none;
+    mask: radial-gradient(circle, #000 30%, transparent 70%);
+  }
+  @keyframes spin { to { rotate: 360deg; } }
+  .hero-inner { position: relative; z-index: 2; padding: clamp(70px, 9vw, 110px) 0 40px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center; width: min(1240px, 100% - 32px); }
+  .hero-copy { max-width: 560px; animation: rise 1.2s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: perspective(800px) translateY(40px) rotateX(18deg); } }
+  .hero h1 { color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.35); }
+  .hero-deva { font-family: var(--deva); color: var(--gold-soft); font-size: 1.3rem; margin-bottom: .3em; }
+  .hero-sub { color: var(--gold-soft); letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; font-weight: 600; }
+  .hero-text { font-size: 1.15rem; color: #f6e7d8; max-width: 48ch; }
+  .btn-ghost { border-color: rgba(255,255,255,.6); color: #fff; background: rgba(255,255,255,.06); backdrop-filter: blur(4px); }
+  .btn-ghost:hover { background: rgba(255,255,255,.16); color: #fff; }
+  .scroll-cue { position: absolute; bottom: 22px; left: 50%; translate: -50% 0; width: 26px; height: 42px; border: 2px solid rgba(255,255,255,.5); border-radius: 14px; z-index: 2; }
+  .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; background: var(--gold-soft); border-radius: 2px; animation: cue 1.8s infinite; }
+  @keyframes cue { to { transform: translateY(14px); opacity: 0; } }
+
+  .welcome { align-items: center; gap: 48px; }
+  .align-start { align-items: start; gap: 40px; }
+  .photo-frame { border-radius: 20px; overflow: hidden; border: 6px solid #fff; outline: 2px solid var(--gold); box-shadow: var(--shadow); }
+  .photo-frame :global(img) { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: center 25%; }
+
+
+  .svc-list { display: grid; gap: 12px; margin: 18px 0 22px; }
+  .svc { display: flex; gap: 14px; align-items: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .svc h3 { font-size: 1.2rem; margin: 0 0 2px; }
+  .svc p { margin: 0; font-size: .95rem; color: var(--muted); }
+  .svc-icon { font-size: 1.6rem; line-height: 1.2; }
+
+  .festivals { background: linear-gradient(180deg, #fbeedd, var(--cream)); }
+  .fest { border-top: 4px solid var(--saffron); }
+  .fest-when { color: var(--saffron); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+
+  .donate-band { padding: clamp(56px, 9vw, 96px) 0; color: #fff; background:
+    radial-gradient(circle at 50% 120%, rgba(232,137,29,.45), transparent 60%),
+    linear-gradient(135deg, #3a0b0b, var(--maroon)); }
+  .donate-band h2 { color: #fff; }
+  .donate-band .lead { color: #f2dcc7; }
+
+  @media (max-width: 860px) {
+    .hero-inner { grid-template-columns: 1fr; padding-top: 84px; }
+    .hero-copy { text-align: center; margin-inline: auto; }
+    .hero-copy .btn-row { justify-content: center; }
+    .hero-mandala { right: 50%; translate: 50% -50%; }
+  }
+</style>

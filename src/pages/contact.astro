@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import HoursTable from '../components/HoursTable.astro';
+import { temple, fullAddress, mapsLink, mapsEmbed } from '../data/temple';
+---
+
+<Base title="Contact" description={`Contact ${temple.name}: ${fullAddress}. Phone and WhatsApp ${temple.phone}.`}>
+  <PageHead title="Contact Us" subtitle="We look forward to welcoming you" />
+
+  <section class="section">
+    <div class="container grid grid-3">
+      <a class="card contact-card" href={`tel:${temple.phoneE164}`} data-reveal data-tilt="10">
+        <div class="icon pop">📞</div><h3 class="pop">Call</h3><p>{temple.phone}</p>
+      </a>
+      <a class="card contact-card" href={temple.whatsapp} target="_blank" rel="noopener" data-reveal data-tilt="10">
+        <div class="icon pop">💬</div><h3 class="pop">WhatsApp</h3><p>{temple.phone}</p>
+      </a>
+      <a class="card contact-card" href={`mailto:${temple.email}`} data-reveal data-tilt="10">
+        <div class="icon pop">✉️</div><h3 class="pop">Email</h3><p>{temple.email}</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container grid grid-2 top">
+      <div data-reveal>
+        <h2>Send a message</h2>
+        <p class="muted">This opens your email app with the message ready to send.</p>
+        <form id="contact-form" class="form">
+          <label>Name<input name="name" required autocomplete="name" /></label>
+          <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" /></label>
+          <label>Subject
+            <select name="subject">
+              <option>General enquiry</option>
+              <option>Pooja / seva booking</option>
+              <option>Donation</option>
+              <option>Volunteering</option>
+            </select>
+          </label>
+          <label>Message<textarea name="message" rows="5" required></textarea></label>
+          <button class="btn btn-primary" type="submit">Send message</button>
+        </form>
+      </div>
+      <div data-reveal><HoursTable /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" data-reveal>
+      <h2>Directions</h2>
+      <p class="lead">{fullAddress} · <a href={mapsLink} target="_blank" rel="noopener">Open in Google Maps</a></p>
+      <iframe class="map tall" src={mapsEmbed} title={`Map to ${temple.name}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{ email: temple.email }}>
+  document.getElementById('contact-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const body = `${f.get('message')}\n\n— ${f.get('name')}${f.get('phone') ? `\nPhone: ${f.get('phone')}` : ''}`;
+    location.href = `mailto:${email}?subject=${encodeURIComponent(`${f.get('subject')}: ${f.get('name')}`)}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  .top { align-items: start; gap: 40px; }
+  .contact-card { display: block; text-decoration: none; color: inherit; text-align: center; }
+  .contact-card p { color: var(--maroon); font-weight: 600; word-break: break-word; }
+  .muted { color: var(--muted); }
+  .form { display: grid; gap: 14px; }
+  .form label { display: grid; gap: 6px; font-weight: 500; font-size: .95rem; }
+  .form input, .form select, .form textarea { font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  .form input:focus, .form select:focus, .form textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+  .form button { justify-self: start; border: 0; cursor: pointer; }
+  .map.tall { height: 420px; }
+</style>

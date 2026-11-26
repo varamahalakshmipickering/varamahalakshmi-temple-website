@@ -1,0 +1,66 @@
+---
+import { hours, hoursNote, fmtTime, temple } from '../data/temple';
+---
+
+<div class="hours card">
+  <div class="hours-head">
+    <h3>Temple Timings</h3>
+    <span class="status" data-hours={JSON.stringify(hours)} data-tz={temple.timeZone} hidden></span>
+  </div>
+  <table>
+    <tbody>
+      {
+        hours.map((h) => (
+          <tr data-day={h.day}>
+            <th scope="row">{h.name}</th>
+            <td>
+              {h.slots.map(([a, b], i) => (
+                <span class="slot">
+                  {fmtTime(a)} – {fmtTime(b)}
+                  {i < h.slots.length - 1 && <span class="sep">,</span>}
+                </span>
+              ))}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="note">{hoursNote}</p>
+</div>
+
+<script>
+  // Highlights today's row and shows "Open now" / "Closed" in Toronto time.
+  document.querySelectorAll<HTMLElement>('.status[data-hours]').forEach((el) => {
+    const hours: { day: number; slots: [string, string][] }[] = JSON.parse(el.dataset.hours!);
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: el.dataset.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const get = (t: string) => parts.find((p) => p.type === t)!.value;
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+    const now = `${get('hour')}:${get('minute')}`;
+    const today = hours.find((h) => h.day === day);
+    const open = !!today?.slots.some(([a, b]) => now >= a && now < b);
+    el.textContent = open ? 'Open now' : 'Closed now';
+    el.classList.add(open ? 'open' : 'closed');
+    el.hidden = false;
+    el.closest('.hours')?.querySelector(`tr[data-day="${day}"]`)?.classList.add('today');
+  });
+</script>
+
+<style>
+  .hours-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .hours-head h3 { margin: 0; }
+  .status { font-size: 0.82rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+  .status.open { background: #e3f4e6; color: #1d6b2c; }
+  .status.closed { background: #f8e4e1; color: #8a2a1e; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-weight: 600; width: 38%; }
+  td { color: var(--muted); }
+  .slot { white-space: nowrap; }
+  .sep { margin-right: 6px; }
+  tr.today th, tr.today td { color: var(--maroon); font-weight: 600; background: #fbeedd; }
+  .note { font-size: 0.88rem; color: var(--muted); margin: 14px 0 0; }
+  @media (max-width: 420px) { .slot { display: block; white-space: normal; } .sep { display: none; } }
+</style>

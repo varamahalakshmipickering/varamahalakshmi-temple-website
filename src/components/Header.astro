@@ -1,0 +1,91 @@
+---
+import { temple } from '../data/temple';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/about/', label: 'About' },
+  { href: '/timings/', label: 'Timings & Services' },
+  { href: '/events/', label: 'Events' },
+  { href: '/donate/', label: 'Donate' },
+  { href: '/contact/', label: 'Contact' },
+];
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+---
+
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span class="deva">{temple.invocation}</span>
+    <span class="topbar-links">
+      <a href={`tel:${temple.phoneE164}`}>{temple.phone}</a>
+      <a href={temple.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+    </span>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand">
+      <img src="/favicon.svg" alt="" width="44" height="44" />
+      <span>
+        <strong>{temple.name}</strong>
+        <small>{temple.tagline}</small>
+      </span>
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="site-nav" class="nav">
+      {
+        links.map((l) => (
+          <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const nav = document.getElementById('site-nav');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    nav?.classList.toggle('open', !open);
+  });
+</script>
+
+<style>
+  .topbar { background: var(--maroon-dark); color: var(--gold-soft); font-size: 0.88rem; }
+  .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; flex-wrap: wrap; }
+  .deva { font-family: var(--deva); font-size: 1rem; }
+  .topbar-links { display: flex; gap: 18px; }
+  .topbar a { color: #fff; text-decoration: none; }
+  .topbar a:hover { color: var(--gold-soft); }
+
+  .site-header { background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 50; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--maroon-dark); }
+  .brand strong { display: block; font-family: var(--serif); font-size: 1.35rem; line-height: 1.1; }
+  .brand small { display: block; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  .nav a { text-decoration: none; color: var(--ink); padding: 8px 12px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; }
+  .nav a:hover { background: var(--cream); color: var(--maroon); }
+  .nav a[aria-current='page'] { color: var(--maroon); background: #fbeedd; }
+
+  .menu-btn { display: none; background: none; border: 0; padding: 8px; cursor: pointer; }
+  .menu-btn span { display: block; width: 24px; height: 2px; background: var(--maroon); margin: 5px 0; }
+
+  @media (max-width: 960px) {
+    .menu-btn { display: block; }
+    .nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--paper); flex-direction: column; padding: 8px 16px 16px; border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
+    .nav.open { display: flex; }
+    .nav a { padding: 12px; }
+  }
+  @media (max-width: 480px) {
+    .brand strong { font-size: 1.1rem; }
+    .brand small { display: none; }
+    .topbar .deva { display: none; }
+  }
+</style>
