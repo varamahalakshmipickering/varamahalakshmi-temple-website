@@ -1,0 +1,89 @@
+---
+// A gold kolam (rangoli) that draws itself, line by line, when it scrolls into view,
+// like a kolam drawn at the temple entrance at dawn. Built from simple geometry:
+// pulli (dots), an eight-petal lotus, a ring of interlaced loops and outer arches.
+// Without script, or with reduced motion, it is shown fully drawn.
+
+const f = (n: number) => n.toFixed(2);
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const at = (r: number, deg: number) => [r * Math.sin(rad(deg)), -r * Math.cos(rad(deg))];
+
+// Pointed petal from radius r1 to r2 along the vertical, half-width w (rotated into place).
+const petal = (r1: number, r2: number, w: number) => {
+  const k = (r2 - r1) * 0.3;
+  return `M0 ${f(-r1)} C${f(w)} ${f(-r1 - k)} ${f(w * 0.8)} ${f(-r2 + k)} 0 ${f(-r2)} C${f(-w * 0.8)} ${f(-r2 + k)} ${f(-w)} ${f(-r1 - k)} 0 ${f(-r1)}Z`;
+};
+const ring = (n: number, offset = 0) => Array.from({ length: n }, (_, i) => (i * 360) / n + offset);
+
+const dots = [
+  [0, 0],
+  ...ring(8, 22.5).map((a) => at(60, a)),
+  ...ring(16, 11.25).map((a) => at(112, a)),
+  ...ring(8).map((a) => at(162, a)),
+  ...ring(8, 22.5).map((a) => at(158, a)),
+];
+---
+
+<div class="kolam" aria-hidden="true">
+  <svg viewBox="-200 -200 400 400" data-kolam>
+    <g class="k-lines">
+      <circle class="ln k-ring" r="12" />
+      {ring(8).map((a) => <path class="ln k-petal" d={petal(14, 86, 24)} transform={`rotate(${a})`} />)}
+      <circle class="ln k-ring" r="94" />
+      {ring(16, 11.25).map((a) => {
+        const [x, y] = at(112, a);
+        return <circle class="ln k-chain" cx={f(x)} cy={f(y)} r="24" />;
+      })}
+      <circle class="ln k-ring" r="130" />
+      {ring(8).map((a) => <path class="ln k-arch" d={petal(136, 194, 30)} transform={`rotate(${a})`} />)}
+      {ring(8, 22.5).map((a) => <path class="ln k-arch" d={petal(140, 178, 17)} transform={`rotate(${a})`} />)}
+    </g>
+    <g class="k-pulli">{dots.map(([x, y]) => <circle cx={f(x)} cy={f(y)} r="3.4" />)}</g>
+  </svg>
+</div>
+
+<script>
+  import { animate, createTimeline, stagger, svg } from 'animejs';
+
+  const el = document.querySelector<SVGSVGElement>('[data-kolam]');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const q = (s: string) => svg.createDrawable(el.querySelectorAll<SVGGeometryElement>(s));
+    const centre = q('circle.ln:not(.k-chain)');
+    const petals = q('.k-petal');
+    const chain = q('.k-chain');
+    const arches = q('.k-arch');
+    const dots = el.querySelectorAll<SVGCircleElement>('.k-pulli circle');
+
+    // Start undrawn; the dots are placed first, as in a real kolam.
+    animate([...centre, ...petals, ...chain, ...arches], { draw: '0 0', duration: 0 });
+    animate(dots, { opacity: 0, scale: 0, duration: 0 });
+
+    const draw = () =>
+      createTimeline({ defaults: { ease: 'inOutSine' } })
+        .add(dots, { opacity: [0, 1], scale: [0, 1], duration: 380, delay: stagger(18, { from: 'center' }), ease: 'outBack' })
+        .add(centre, { draw: ['0 0', '0 1'], duration: 900, delay: stagger(220) }, '-=200')
+        .add(petals, { draw: ['0 0', '0 1'], duration: 1100, delay: stagger(110) }, '-=1300')
+        .add(chain, { draw: ['0 0', '0 1'], duration: 800, delay: stagger(55) }, '-=700')
+        .add(arches, { draw: ['0 0', '0 1'], duration: 1000, delay: stagger(60) }, '-=600');
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          io.disconnect();
+          draw();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+  }
+</script>
+
+<style>
+  .kolam { width: clamp(190px, 22vw, 290px); margin: 0 auto clamp(18px, 2vw, 30px); }
+  .kolam svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgba(242, 179, 61, .55)); }
+  .ln { fill: none; stroke: #f2b33d; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .k-chain { stroke: #ffedb8; stroke-width: 1.8; }
+  .k-arch { stroke-width: 2; }
+  .k-pulli circle { fill: #fdf3dc; transform-box: fill-box; transform-origin: center; }
+</style>

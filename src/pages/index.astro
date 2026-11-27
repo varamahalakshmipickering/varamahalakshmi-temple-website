@@ -4,6 +4,7 @@
 import Base from '../layouts/Base.astro';
 import Shrine from '../components/Shrine.astro';
 import Toranam from '../components/Toranam.astro';
+import Kolam from '../components/Kolam.astro';
 import DarshanRing from '../components/DarshanRing.astro';
 import Icon from '../components/Icon.astro';
 import { Image } from 'astro:assets';
@@ -263,6 +264,7 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
 
     <section class="dark" id="ashta">
       <div class="scallop" style="--c:#FDF3DC" aria-hidden="true"></div>
+      <Kolam />
       <div class="wrap verse" data-reveal>
         <p class="eyebrow">Sacred verse</p>
         <p class="sk" lang="sa">{verses.ashtakam.lines.map((l) => <span>{l}</span>)}</p>
@@ -443,8 +445,8 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
   }
 
   // Ashta Lakshmi: eight petals, the names as buttons beside them.
-  const petals = $$<SVGGElement>('.petal');
-  const chips = $$<HTMLButtonElement>('.chips button');
+  const petals = $$<SVGGElement>('#ashta .petal');
+  const chips = $$<HTMLButtonElement>('#ashta .chips button');
   let cur = 0;
   let timer: number | undefined;
   const pick = (i: number, user = false) => {
