@@ -1,0 +1,8 @@
+---
+import PanchangamPage from '../../components/PanchangamPage.astro';
+import { PANCHANG_YEARS } from '../../lib/panchang';
+
+export const getStaticPaths = () => PANCHANG_YEARS.map((y) => ({ params: { year: String(y) } }));
+---
+
+<PanchangamPage year={Number(Astro.params.year)} />

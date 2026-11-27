@@ -5,6 +5,8 @@
 import * as A from 'astronomy-engine';
 
 const TZ = 'America/Toronto';
+// Years that have a Panchangam page. Add a year here to publish it.
+export const PANCHANG_YEARS = [2025, 2026, 2027];
 const observer = new A.Observer(43.8384, -79.0868, 100); // Pickering, ON
 
 export const TITHI = ['Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi'];

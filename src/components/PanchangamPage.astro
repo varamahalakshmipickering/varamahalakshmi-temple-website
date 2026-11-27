@@ -1,10 +1,12 @@
 ---
+// The Panchangam for one year. Used by /panchangam/<year>/ and by /panchangam/ (the current year).
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import { panchangYear, type PanchangDay } from '../lib/panchang';
+import PageHead from './PageHead.astro';
+import { panchangYear, PANCHANG_YEARS, type PanchangDay } from '../lib/panchang';
 import { temple } from '../data/temple';
 
-const YEAR = 2027;
+interface Props { year: number; isIndex?: boolean }
+const { year: YEAR, isIndex = false } = Astro.props;
 const days = panchangYear(YEAR);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -56,6 +58,9 @@ const moon = (tithiNo: number) => {
 
       <div class="layout">
         <div class="cal">
+          <nav class="years" aria-label="Year">
+            {PANCHANG_YEARS.map((y) => <a href={`/panchangam/${y}/`} aria-current={y === YEAR ? 'page' : undefined}>{y}</a>)}
+          </nav>
           <div class="bar">
             <button class="arrow" type="button" data-step="-1" aria-label="Previous month">‹</button>
             <h2 id="m-title" aria-live="polite">{months[0].name} {YEAR}</h2>
@@ -153,6 +158,7 @@ const moon = (tithiNo: number) => {
   </section>
 
   <script type="application/json" id="pg-data" set:html={JSON.stringify(days)} />
+  <script type="application/json" id="pg-meta" set:html={JSON.stringify({ year: YEAR, years: PANCHANG_YEARS, isIndex })} />
 </Base>
 
 <script>
@@ -236,6 +242,10 @@ const moon = (tithiNo: number) => {
 
   // Start on the date in the link, else today (when it is in this year), else 1 January.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(new Date());
+  // /panchangam/ was built for one year; once the calendar turns, send visitors to the current year's page.
+  const meta: { year: number; years: number[]; isIndex: boolean } = JSON.parse(document.getElementById('pg-meta')!.textContent!);
+  const thisYear = Number(today.slice(0, 4));
+  if (meta.isIndex && thisYear !== meta.year && meta.years.includes(thisYear)) location.replace(`/panchangam/${thisYear}/${location.hash}`);
   const hash = location.hash.slice(1);
   select(byDate.has(hash) ? hash : byDate.has(today) ? today : days[0].date);
   document.querySelector(`.day[data-date="${today}"]`)?.classList.add('today');
@@ -254,6 +264,10 @@ const moon = (tithiNo: number) => {
   .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; scroll-margin-top: 90px; }
 
   .cal { background: var(--paper); border-radius: 28px; box-shadow: var(--clay); padding: clamp(14px, 2.2vw, 28px); }
+  .years { display: flex; justify-content: center; gap: 6px; margin: 0 auto 16px; padding: 5px; width: fit-content; border-radius: 999px; background: rgba(94, 20, 20, .08); }
+  .years a { padding: 7px 18px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 15px; color: var(--muted); }
+  .years a:hover { color: var(--ground); background: rgba(94, 20, 20, .08); }
+  .years a[aria-current='page'] { background: var(--lamp); color: var(--ground); box-shadow: var(--clay-gold); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .bar h2 { margin: 0; font-size: clamp(1.6rem, 2.8vw, 2.3rem); text-align: center; }
   .arrow { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--ground); color: var(--lamp); font-size: 28px; line-height: 1; cursor: pointer; box-shadow: var(--clay-maroon); }

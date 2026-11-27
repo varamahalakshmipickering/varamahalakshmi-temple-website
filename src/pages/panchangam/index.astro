@@ -1,0 +1,10 @@
+---
+// /panchangam/ shows the current year (the year the site was built, kept within the published years).
+import PanchangamPage from '../../components/PanchangamPage.astro';
+import { PANCHANG_YEARS } from '../../lib/panchang';
+
+const now = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric' }).format(new Date()));
+const year = Math.min(Math.max(now, PANCHANG_YEARS[0]), PANCHANG_YEARS.at(-1)!);
+---
+
+<PanchangamPage year={year} isIndex />
