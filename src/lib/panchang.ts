@@ -6,7 +6,7 @@ import * as A from 'astronomy-engine';
 
 const TZ = 'America/Toronto';
 // Years that have a Panchangam page. Add a year here to publish it.
-export const PANCHANG_YEARS = [2025, 2026, 2027];
+export const PANCHANG_YEARS = [2025, 2026, 2027, 2028, 2029, 2030];
 const observer = new A.Observer(43.8384, -79.0868, 100); // Pickering, ON
 
 export const TITHI = ['Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi'];
@@ -122,7 +122,8 @@ export function panchangYear(year: number): PanchangDay[] {
     name: MASA[(m.rasi + 1) % 12],
     adhika: i + 1 < moons.length && moons[i + 1].rasi === m.rasi,
   }));
-  const chaitra = months.find((m) => m.name === 'Chaitra' && !m.adhika && m.start.getUTCFullYear() === year)!;
+  // The year begins with Chaitra, or with Adhika Chaitra in a year that has one.
+  const chaitra = months.find((m) => m.name === 'Chaitra' && m.start.getUTCFullYear() === year)!;
 
   const days: PanchangDay[] = [];
   for (let t = Date.UTC(year, 0, 1); t < Date.UTC(year + 1, 0, 1); t += DAY) {
@@ -176,12 +177,13 @@ export function panchangYear(year: number): PanchangDay[] {
   return days;
 }
 
-type Rule = { name: string; masa: string; tithi: number; at?: 'sunrise' | 'sunset' };
+// newYear: kept in the first Chaitra of the year, which is Adhika Chaitra when there is one.
+type Rule = { name: string; masa: string; tithi: number; at?: 'sunrise' | 'sunset'; newYear?: boolean };
 // Festival rules (amanta lunar month, tithi 1-30). The observance falls on the day of that month on
 // which the tithi is running at sunrise (or at sunset, for evening observances). A tithi that begins
 // and ends between two sunrises (kshaya) is kept on the day it runs.
 const RULES: Rule[] = [
-  { name: 'Ugadi · Telugu & Kannada New Year', masa: 'Chaitra', tithi: 1 },
+  { name: 'Ugadi · Telugu & Kannada New Year', masa: 'Chaitra', tithi: 1, newYear: true },
   { name: 'Sri Rama Navami', masa: 'Chaitra', tithi: 9 },
   { name: 'Hanuman Jayanti (Chaitra Purnima)', masa: 'Chaitra', tithi: 15 },
   { name: 'Akshaya Tritiya', masa: 'Vaishakha', tithi: 3 },
@@ -210,12 +212,12 @@ function addFestivals(days: PanchangDay[]) {
   for (const r of RULES) {
     const byMonth = new Map<Date, PanchangDay[]>();
     for (const d of days) {
-      if (d.masa !== r.masa) continue;
+      if (d.masa !== r.masa && !(r.newYear && d.masa === `Adhika ${r.masa}`)) continue;
       const k = (d as any)._month.start;
       if (!byMonth.has(k)) byMonth.set(k, []);
       byMonth.get(k)!.push(d);
     }
-    for (const list of byMonth.values()) {
+    for (const list of r.newYear ? [...byMonth.values()].slice(0, 1) : byMonth.values()) {
       const hit =
         list.find((d) => tAt(d, r.at) === r.tithi) ??
         list.find((d) => (d as any)._next + 1 === r.tithi) ??
