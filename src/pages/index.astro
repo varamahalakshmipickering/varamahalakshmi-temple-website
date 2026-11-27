@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Shrine from '../components/Shrine.astro';
 import Toranam from '../components/Toranam.astro';
 import Kolam from '../components/Kolam.astro';
+import TodayPanchang from '../components/TodayPanchang.astro';
 import DarshanRing from '../components/DarshanRing.astro';
 import Icon from '../components/Icon.astro';
 import { Image } from 'astro:assets';
@@ -169,6 +170,8 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
         </div>
       </div>
     </section>
+
+    <TodayPanchang />
 
     <section class="dark" id="festivals">
       <div class="scallop" style="--c:#FDF3DC" aria-hidden="true"></div>
