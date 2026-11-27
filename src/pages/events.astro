@@ -2,7 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import PageHead from '../components/PageHead.astro';
-import { temple, events } from '../data/temple';
+import { temple, events, updatesHref } from '../data/temple';
+import { calendarEvents, googleLink, slugify } from '../lib/calendar';
+
+const cal = new Map(calendarEvents.map((c) => [c.slug, c]));
+const host = 'varamahalakshmi.netlify.app';
 
 const fmt = (d: string) =>
   new Date(d + 'T12:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
@@ -21,16 +25,35 @@ const fmt = (d: string) =>
               <p class="ev-when">{e.date ? fmt(e.date) : e.season}</p>
               <h2>{e.title}</h2>
               <p>{e.text}</p>
-              {!e.date && e.season !== 'Every Friday' && <p class="tba">Date to be announced</p>}
+              {cal.get(slugify(e.title)) ? (
+                <div class="add">
+                  <a class="btn btn-maroon" href={`/calendar/${slugify(e.title)}.ics`} download><Icon name="calendar" size={20} />Add to calendar</a>
+                  <a class="btn btn-outline" href={googleLink(cal.get(slugify(e.title))!)} target="_blank" rel="noopener">Google Calendar</a>
+                </div>
+              ) : (
+                <p class="tba">Date to be announced</p>
+              )}
             </div>
           </article>
         ))
       }
     </div>
+    <div class="container" data-reveal>
+      <div class="sub">
+        <span class="sub-ico" aria-hidden="true"><Icon name="calendar" size={30} /></span>
+        <div>
+          <h2>Never miss a sacred day</h2>
+          <p>Add the temple’s festival calendar to your phone. New dates appear by themselves as soon as the temple announces them.</p>
+        </div>
+        <div class="sub-btns">
+          <a class="btn btn-gold" href={`webcal://${host}/calendar/festivals.ics`}>Subscribe on iPhone / Outlook</a>
+          <a class="btn btn-ghost" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(`webcal://${host}/calendar/festivals.ics`)}`} target="_blank" rel="noopener">Add to Google Calendar</a>
+        </div>
+      </div>
+    </div>
     <div class="container center" data-reveal>
-      <p class="lead">
-        For exact dates and timings, contact the temple on WhatsApp at <a href={temple.whatsapp} target="_blank" rel="noopener">{temple.phone}</a>.
-      </p>
+      <p class="lead">Celebrate the Divine Mother through her sacred days. Exact dates are announced by the temple; ask on WhatsApp anytime.</p>
+      <div class="btn-row" style="justify-content:center"><a class="btn btn-gold" href={updatesHref} target="_blank" rel="noopener"><Icon name="chat" size={20} />Get festival updates on WhatsApp</a></div>
     </div>
   </section>
 </Base>
@@ -42,5 +65,14 @@ const fmt = (d: string) =>
   .ev-dot { position: absolute; left: -56px; top: 18px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--gold); border-radius: 50%; color: var(--maroon); }
   .ev-card h2 { font-size: 1.7rem; margin-bottom: .3em; }
   .ev-when { color: var(--saffron); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; margin-bottom: 4px; }
+  .add { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .add .btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
+  .sub { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px 24px; align-items: center; max-width: 1000px; margin: 8px auto 36px; padding: clamp(20px, 2.6vw, 34px); border-radius: 28px; color: var(--cream); background: linear-gradient(170deg, #7a1f1f, #5e1414 60%, #3d0c0c); box-shadow: var(--clay-maroon); }
+  .sub h2 { color: var(--lamp); font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin: 0 0 .2em; }
+  .sub p { margin: 0; color: var(--tint); }
+  .sub-ico { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: var(--lamp); color: var(--ground); box-shadow: var(--clay-gold); }
+  .sub-btns { display: grid; gap: 10px; }
+  .sub-btns .btn { min-height: 46px; font-size: 16px; padding: 0 20px; }
+  @media (max-width: 860px) { .sub { grid-template-columns: minmax(0, 1fr); } .sub-ico { display: none; } }
   .tba { display: inline-block; font-size: 14px; background: #fbeedd; color: var(--maroon); padding: 3px 10px; border-radius: 999px; margin: 0; }
 </style>

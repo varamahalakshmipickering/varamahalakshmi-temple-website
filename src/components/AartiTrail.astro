@@ -1,0 +1,72 @@
+---
+// Aarti light trail: a small diya on a golden thread at the right edge of the page.
+// It travels down as you scroll and sways gently, as if circling in aarti.
+// Decorative only; hidden on small screens and for reduced motion.
+---
+
+<div class="aarti" aria-hidden="true">
+  <span class="thread"></span>
+  <span class="lit"></span>
+  <span class="lamp">
+    <svg viewBox="0 0 40 44">
+      <defs>
+        <radialGradient id="aarti-flame" cx="50%" cy="78%" r="60%">
+          <stop offset="0" stop-color="#fff" />
+          <stop offset=".3" stop-color="#ffe28a" />
+          <stop offset=".7" stop-color="#ff9a1f" />
+          <stop offset="1" stop-color="#ff9a1f" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="aarti-brass" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#8a5a0b" /><stop offset=".4" stop-color="#ffe7a3" /><stop offset=".75" stop-color="#d9a521" /><stop offset="1" stop-color="#7d4e08" />
+        </linearGradient>
+      </defs>
+      <circle cx="20" cy="14" r="13" fill="#ffb347" opacity=".28" class="glow" />
+      <path class="flame" d="M20 2c4 5 6 8.5 6 12a6 6 0 0 1-12 0c0-3.5 2-7 6-12z" fill="url(#aarti-flame)" />
+      <path d="M4 26h32c-1 8-7 12-16 12S5 34 4 26z" fill="url(#aarti-brass)" />
+      <ellipse cx="20" cy="26" rx="16" ry="3" fill="#7d4e08" />
+    </svg>
+  </span>
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.aarti');
+  if (box && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      box.style.setProperty('--p', p.toFixed(4));
+      box.style.setProperty('--sway', `${(Math.sin(p * Math.PI * 14) * 7).toFixed(2)}px`);
+      box.classList.toggle('on', max > innerHeight * 0.6);
+    };
+    addEventListener('scroll', () => { raf ||= requestAnimationFrame(update); }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
+
+<style>
+  .aarti { position: fixed; right: 14px; top: 96px; bottom: 28px; width: 34px; z-index: 40; pointer-events: none; display: none; }
+  @media (min-width: 1080px) and (prefers-reduced-motion: no-preference) {
+    .aarti.on { display: block; }
+  }
+  .thread { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; translate: -50% 0; background: linear-gradient(rgba(242, 179, 61, .0), rgba(242, 179, 61, .35) 10%, rgba(242, 179, 61, .35) 90%, rgba(242, 179, 61, 0)); }
+  .lit {
+    position: absolute; left: 50%; top: 0; width: 2px; translate: -50% 0;
+    height: calc(var(--p, 0) * (100% - 40px));
+    background: linear-gradient(rgba(242, 179, 61, 0), #f2b33d);
+    box-shadow: 0 0 8px rgba(242, 179, 61, .8);
+  }
+  .lamp {
+    position: absolute; left: 50%; top: calc(var(--p, 0) * (100% - 40px));
+    width: 34px; translate: calc(-50% + var(--sway, 0px)) 0;
+    filter: drop-shadow(0 0 8px rgba(255, 170, 60, .7)) drop-shadow(0 4px 6px rgba(0, 0, 0, .35));
+    transition: translate .2s ease-out;
+  }
+  .lamp svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: aarti-flicker 1.3s ease-in-out infinite alternate; }
+  .glow { animation: aarti-glow 2.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  @keyframes aarti-flicker { 0% { transform: scale(1, 1) rotate(-3deg); } 50% { transform: scale(.92, 1.1) rotate(2deg); } 100% { transform: scale(1.04, .95) rotate(-1deg); } }
+  @keyframes aarti-glow { from { opacity: .18; transform: scale(.9); } to { opacity: .38; transform: scale(1.15); } }
+</style>

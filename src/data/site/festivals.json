@@ -1,0 +1,34 @@
+{
+  "festivals": [
+    {
+      "title": "Friday Lakshmi Pooja",
+      "season": "Every Friday",
+      "date": "",
+      "text": "Fridays are special to Sri Mahalakshmi. The temple opens early at 7:00 AM."
+    },
+    {
+      "title": "Varamahalakshmi Vratham",
+      "season": "Shravana month (July / August)",
+      "date": "",
+      "text": "The temple’s main festival, with Vratham pooja, kalasha sthapana and special alankaram."
+    },
+    {
+      "title": "Navaratri",
+      "season": "September / October",
+      "date": "",
+      "text": "Nine nights of worship of the Divine Mother, with daily alankarams and cultural programs."
+    },
+    {
+      "title": "Deepavali & Lakshmi Pooja",
+      "season": "October / November",
+      "date": "",
+      "text": "Festival of lights with Lakshmi Pooja for prosperity and well-being."
+    },
+    {
+      "title": "Ugadi / New Year",
+      "season": "March / April",
+      "date": "",
+      "text": "New Year celebrations with special pooja and panchanga sravanam."
+    }
+  ]
+}

@@ -1,5 +1,14 @@
-// Single source of truth for all temple information.
-// Edit this file to update details across the whole website.
+// Temple information used across the website.
+// Day-to-day content (hours, festivals, banner, services, contact details) lives in
+// src/data/site/*.json, which the committee edits at /admin/ (Decap CMS).
+// Fixed facts (name, address, time zone) stay here.
+import contact from './site/contact.json';
+import hoursFile from './site/hours.json';
+import festivalsFile from './site/festivals.json';
+import servicesFile from './site/services.json';
+import announcementFile from './site/announcement.json';
+
+const digits = contact.phoneE164.replace(/\D/g, '');
 
 export const temple = {
   name: 'Sri Varamahalakshmi Temple',
@@ -14,17 +23,21 @@ export const temple = {
     postalCode: 'L1W 2X9',
     country: 'CA',
   },
-  phone: '+1 (416) 879-0966',
-  phoneE164: '+14168790966',
-  whatsapp: 'https://wa.me/14168790966',
-  email: 'shridwar.ca@gmail.com',
+  phone: contact.phone,
+  phoneE164: contact.phoneE164,
+  whatsapp: `https://wa.me/${digits}`,
+  email: contact.email,
   rating: { value: 4.8, count: 12, source: 'Google' },
   timeZone: 'America/Toronto',
-  // Fill these in when available; empty values are hidden on the site.
+  // WhatsApp channel invite link for festival updates (empty: a WhatsApp message asking to join).
+  updatesLink: contact.updatesLink,
+  // Parking directions (empty: the question is hidden in the visitor guide).
+  parking: contact.parking,
+  // Empty values are hidden on the site.
   social: {
-    facebook: '',
-    instagram: '',
-    youtube: '',
+    facebook: contact.facebook,
+    instagram: contact.instagram,
+    youtube: contact.youtube,
   },
 };
 
@@ -34,17 +47,14 @@ export const mapsEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(fu
 
 // Opening hours. day: 0 = Sunday … 6 = Saturday. Times are 24h, Toronto time.
 export type Slot = [string, string];
-export const hours: { day: number; name: string; slots: Slot[] }[] = [
-  { day: 1, name: 'Monday', slots: [['09:00', '13:00'], ['17:00', '20:00']] },
-  { day: 2, name: 'Tuesday', slots: [['07:00', '13:00']] },
-  { day: 3, name: 'Wednesday', slots: [['09:00', '13:00'], ['17:00', '20:00']] },
-  { day: 4, name: 'Thursday', slots: [['09:00', '13:00'], ['17:00', '20:00']] },
-  { day: 5, name: 'Friday', slots: [['07:00', '12:00'], ['17:00', '20:00']] },
-  { day: 6, name: 'Saturday', slots: [['09:00', '13:00'], ['17:00', '20:00']] },
-  { day: 0, name: 'Sunday', slots: [['09:00', '13:00'], ['17:00', '20:00']] },
-];
+const DAY_NUM: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 };
+export const hours: { day: number; name: string; slots: Slot[] }[] = hoursFile.days.map((d) => ({
+  day: DAY_NUM[d.name],
+  name: d.name,
+  slots: (d.slots ?? []).map((x) => [x.open, x.close] as Slot),
+}));
 
-export const hoursNote = 'Hours may change on festival days. Please call or WhatsApp to confirm.';
+export const hoursNote = hoursFile.note;
 
 export function fmtTime(t: string) {
   const [h, m] = t.split(':').map(Number);
@@ -53,74 +63,73 @@ export function fmtTime(t: string) {
   return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
 }
 
-export const services = [
-  {
-    title: 'Daily Rituals',
-    icon: '🪔',
-    text: 'Daily abhishekam, alankaram, archana and aarti to Sri Mahalakshmi during temple hours.',
-  },
-  {
-    title: 'Nitya Seva',
-    icon: '🌺',
-    text: 'Take part in the temple’s daily worship by sponsoring or offering seva on a regular basis.',
-  },
-  {
-    title: 'Special Poojas',
-    icon: '🙏',
-    text: 'Poojas for birthdays, anniversaries, griha pravesam, new beginnings and other occasions. Contact the temple to arrange.',
-  },
-  {
-    title: 'Seva Sponsorships',
-    icon: '🌼',
-    text: 'Sponsor a pooja, festival or annadanam in the name of your family. Contact the temple for details.',
-  },
-  {
-    title: 'Prasadam',
-    icon: '🍚',
-    text: 'Prasadam is shared with devotees after poojas and on festival days.',
-  },
-];
+export const services: { title: string; text: string }[] = servicesFile.services;
 
-// Festivals & events. Set `date` (YYYY-MM-DD) when the temple confirms it;
-// events without a date show the season and "Date to be announced".
-export const events: { title: string; date?: string; season: string; text: string }[] = [
-  {
-    title: 'Friday Lakshmi Pooja',
-    season: 'Every Friday',
-    text: 'Fridays are special to Sri Mahalakshmi. The temple opens early at 7:00 AM.',
-  },
-  {
-    title: 'Varamahalakshmi Vratham',
-    season: 'Shravana month (July / August)',
-    text: 'The temple’s main festival, with Vratham pooja, kalasha sthapana and special alankaram.',
-  },
-  {
-    title: 'Navaratri',
-    season: 'September / October',
-    text: 'Nine nights of worship of the Divine Mother, with daily alankarams and cultural programs.',
-  },
-  {
-    title: 'Deepavali & Lakshmi Pooja',
-    season: 'October / November',
-    text: 'Festival of lights with Lakshmi Pooja for prosperity and well-being.',
-  },
-  {
-    title: 'Ugadi / New Year',
-    season: 'March / April',
-    text: 'New Year celebrations with special pooja and panchanga sravanam.',
-  },
-];
+// Festivals & events. A festival with a date (YYYY-MM-DD) gets the countdown and calendar buttons;
+// without one it shows its season and "Date to be announced".
+export const events: { title: string; date?: string; season: string; text: string }[] = festivalsFile.festivals.map((f) => ({
+  title: f.title,
+  season: f.season,
+  text: f.text,
+  ...(f.date ? { date: String(f.date).slice(0, 10) } : {}),
+}));
 
-// Donation methods. Leave etransferEmail empty to hide that option.
+// Donation methods. An empty e-Transfer email hides that option.
 export const donation = {
-  etransferEmail: '', // TODO: confirm the temple's Interac e-Transfer email
-  note: 'Donations support daily worship, festivals, prasadam and the upkeep of the temple.',
+  etransferEmail: contact.etransferEmail,
+  note: 'Every offering, large or small, sustains Amma’s daily worship, her festivals, prasadam and the care of her home.',
 };
 
+// Homepage announcement banner. Empty text hides it.
+export const announcement: { text: string; link: string; linkLabel: string } = announcementFile;
 
-// Homepage announcement banner. Set `text` to '' to hide it.
-export const announcement = {
-  text: 'Every Friday: Special Lakshmi Pooja, temple opens at 7:00 AM',
-  link: '/events/',
-  linkLabel: 'See festivals',
+// WhatsApp link for festival updates: the temple's channel if set, otherwise a message asking to join.
+export const updatesHref = temple.updatesLink ||
+  `${temple.whatsapp}?text=${encodeURIComponent('Namaste, please add me to the temple’s festival and pooja updates.')}`;
+
+// Sacred verses shown on the site. Devanagari, transliteration and a plain-English meaning.
+export const verses = {
+  ashtakam: {
+    source: 'Sri Mahalakshmi Ashtakam, verse 1',
+    lines: ['नमस्तेऽस्तु महामाये श्रीपीठे सुरपूजिते ।', 'शङ्खचक्रगदाहस्ते महालक्ष्मि नमोऽस्तु ते ॥'],
+    roman: ['Namaste’stu Mahāmāye Śrīpīṭhe Surapūjite,', 'Śaṅkha-chakra-gadā-haste Mahālakṣmi namo’stu te.'],
+    meaning: 'Salutations to you, O Mahamaya, seated on the Sri Peetham and worshipped by the gods. You who hold the conch, the discus and the mace, O Mahalakshmi, salutations to you.',
+  },
+  yaDevi: {
+    source: 'Devi Mahatmyam',
+    lines: ['या देवी सर्वभूतेषु लक्ष्मीरूपेण संस्थिता ।', 'नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः ॥'],
+    roman: ['Yā devī sarvabhūteṣu Lakṣmī-rūpeṇa saṁsthitā,', 'namastasyai namastasyai namastasyai namo namaḥ.'],
+    meaning: 'To the Goddess who dwells in all beings as Lakshmi, salutations to her, salutations to her, salutations again and again.',
+  },
 };
+
+// "Your first darshan" guide. Keep answers to what the temple has confirmed.
+export const firstVisit: { q: string; a: string }[] = [
+  { q: 'When is the best time to come?', a: 'Any time the temple is open. Fridays are especially sacred to Sri Mahalakshmi, and the temple opens early, at 7:00 AM, for the Friday Lakshmi Pooja. Evenings are a peaceful time for darshan.' },
+  { q: 'What should I wear?', a: 'Modest, traditional attire is appreciated. Come as you are; Amma welcomes every devotee.' },
+  { q: 'What about footwear?', a: 'Please remove your footwear before entering the shrine.' },
+  { q: 'Can I bring an offering?', a: 'Flowers, fruits and coconuts are traditional offerings to the Divine Mother. You are just as welcome to come with nothing but devotion.' },
+  ...(temple.parking ? [{ q: 'Where do I park?', a: temple.parking }] : []),
+  { q: 'Can I take photos?', a: 'Please ask the priest before taking photos inside the sanctum.' },
+  { q: 'Are children welcome?', a: 'Yes. Families and children of all ages are welcome to receive Amma’s blessings.' },
+  { q: 'How do I arrange a pooja?', a: 'Send a booking request online, or call or WhatsApp the temple. The temple will confirm the date, the time and the details with you.' },
+];
+
+// Choices on the pooja and seva booking form.
+export const poojaOptions = [
+  'Archana',
+  'Abhishekam',
+  'Special pooja for an occasion',
+  'Nitya seva',
+  'Seva sponsorship',
+  'Annadanam / prasadam sponsorship',
+  'Vratham pooja',
+  'Griha pravesam / home pooja',
+  'Other (please describe below)',
+];
+
+export const nakshatras = [
+  'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha',
+  'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
+  'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati',
+];

@@ -1,0 +1,110 @@
+---
+// Printable A4 notice-board poster with a QR code to the website.
+// Not linked from the menus; open /poster/ and press "Print".
+import QRCode from 'qrcode';
+import { getImage } from 'astro:assets';
+import { temple, fullAddress, hours, fmtTime, verses } from '../data/temple';
+import { mainDeity } from '../data/gallery';
+
+const url = new URL('/', Astro.site).toString();
+const qr = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#2e0808', light: '#0000' } });
+const photo = mainDeity ? (await getImage({ src: mainDeity.src, width: 700, format: 'webp' })).src : undefined;
+const shortUrl = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+// Group days with the same hours, e.g. "Mon, Wed, Thu, Sat, Sun".
+const groups = new Map<string, string[]>();
+hours.forEach((h) => {
+  const k = h.slots.map(([a, b]) => `${fmtTime(a)} – ${fmtTime(b)}`).join('  ·  ') || 'Closed';
+  groups.set(k, [...(groups.get(k) ?? []), h.name.slice(0, 3)]);
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Notice-board poster | {temple.name}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Rozha+One&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="tools">
+      <p>A4 poster for the temple notice board. Print in colour, “Fit to page”, no margins.</p>
+      <button type="button" onclick="window.print()">Print poster</button>
+    </div>
+
+    <main class="sheet">
+      <div class="frame">
+        <p class="inv" lang="sa">{temple.invocation}</p>
+        <h1><small>Sri</small>Varamahalakshmi<small>Temple · Pickering</small></h1>
+        {photo && <div class="photo"><img src={photo} alt={mainDeity!.caption} /></div>}
+
+        <p class="call">Scan for darshan timings,<br />festivals and pooja booking</p>
+        <div class="qr-row">
+          <div class="qr" set:html={qr} />
+          <div class="side">
+            <p class="url">{shortUrl}</p>
+            <ul>
+              <li>Book a pooja or seva online</li>
+              <li>This week’s darshan timings</li>
+              <li>Festivals and special days</li>
+              <li>Photos of Amma’s alankarams</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hours">
+          {[...groups].map(([h, days]) => <p><b>{days.join(', ')}</b><span>{h}</span></p>)}
+        </div>
+
+        <p class="verse" lang="sa">{verses.ashtakam.lines[1]}</p>
+        <footer>
+          <span>{fullAddress}</span>
+          <span>Phone &amp; WhatsApp {temple.phone}</span>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #3b0d0d; font-family: 'Figtree', system-ui, sans-serif; color: #4a1010; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tools { max-width: 210mm; margin: 24px auto 16px; display: flex; gap: 16px; align-items: center; justify-content: space-between; color: #fdf3dc; padding: 0 8px; }
+  .tools p { margin: 0; font-size: 15px; }
+  .tools button { font: 700 16px 'Figtree', sans-serif; padding: 12px 22px; border-radius: 999px; border: 0; background: #f2b33d; color: #5e1414; cursor: pointer; }
+
+  .sheet { width: 210mm; height: 297mm; margin: 0 auto 40px; padding: 9mm; background: linear-gradient(170deg, #2e0808, #5e1414 55%, #7a1f1f); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); overflow: hidden; }
+  .frame { height: 100%; border: 2.5mm solid #f2b33d; outline: .6mm solid #ffedb8; outline-offset: -4mm; border-radius: 6mm; padding: 9mm 12mm 7mm; display: flex; flex-direction: column; align-items: center; text-align: center; background: radial-gradient(ellipse 70% 40% at 50% 26%, rgba(242, 179, 61, .35), transparent 70%); }
+  .inv { font-family: 'Rozha One', serif; color: #f2b33d; font-size: 18pt; margin: 0; }
+  h1 { font-family: 'Rozha One', serif; font-weight: 400; margin: 1mm 0 0; font-size: 40pt; line-height: .95; background: linear-gradient(180deg, #fff3c9, #f9d684 30%, #f2b33d 55%, #b97a12 80%, #f7ce78); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 small { display: block; font-size: 15pt; letter-spacing: .14em; text-transform: uppercase; font-family: 'Figtree', sans-serif; font-weight: 700; color: #fdf3dc; -webkit-text-fill-color: #fdf3dc; margin: 1.5mm 0; }
+  .photo { width: 70mm; height: 70mm; border-radius: 50%; overflow: hidden; margin: 5mm 0 4mm; border: 2.5mm solid #f2b33d; box-shadow: 0 0 0 1.2mm #7a1f1f, 0 0 12mm rgba(242, 179, 61, .55); flex: 0 0 auto; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+  .call { font-family: 'Rozha One', serif; color: #fdf3dc; font-size: 21pt; line-height: 1.12; margin: 0 0 4mm; }
+  .qr-row { display: flex; align-items: center; gap: 7mm; background: #fdf3dc; border-radius: 5mm; padding: 5mm 7mm; width: 100%; text-align: left; }
+  .qr { width: 50mm; height: 50mm; flex: 0 0 auto; padding: 2.5mm; background: #fff; border-radius: 3mm; border: .8mm solid #f2b33d; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .side { min-width: 0; }
+  .url { font: 700 13.5pt 'Figtree', sans-serif; color: #5e1414; margin: 0 0 2.5mm; word-break: break-all; }
+  .side ul { margin: 0; padding-left: 5mm; font-size: 12pt; line-height: 1.5; }
+  .side li::marker { color: #b97a12; }
+  .hours { margin-top: 5mm; width: 100%; display: grid; gap: 1.5mm; color: #fdf3dc; font-size: 11.5pt; }
+  .hours p { margin: 0; display: flex; justify-content: space-between; gap: 4mm; border-bottom: .3mm solid rgba(242, 179, 61, .45); padding-bottom: 1.2mm; }
+  .hours b { color: #f2b33d; font-weight: 700; }
+  .verse { font-family: 'Rozha One', serif; color: #ffedb8; font-size: 15pt; margin: auto 0 2mm; padding-top: 3mm; }
+  footer { display: flex; flex-direction: column; gap: .5mm; color: #f8e2b0; font-size: 10.5pt; }
+
+  @media print {
+    body { background: none; }
+    .tools { display: none; }
+    .sheet { margin: 0; box-shadow: none; }
+  }
+  @media screen and (max-width: 820px) {
+    .sheet { transform: scale(.45); transform-origin: top center; margin-bottom: -160mm; }
+  }
+</style>

@@ -1,5 +1,5 @@
 ---
-import { temple, fullAddress, mapsLink, hoursNote } from '../data/temple';
+import { temple, fullAddress, mapsLink, hoursNote, updatesHref, verses } from '../data/temple';
 import { groupedHours } from '../lib/hours';
 const year = new Date().getFullYear();
 const social = Object.entries(temple.social).filter(([, url]) => url);
@@ -9,6 +9,8 @@ const pages = [
   { href: '/about/', label: 'About the temple' },
   { href: '/timings/', label: 'Timings and services' },
   { href: '/events/', label: 'Festivals' },
+  { href: '/gallery/', label: 'Darshan gallery' },
+  { href: '/book/', label: 'Book a pooja or seva' },
   { href: '/donate/', label: 'Donate' },
   { href: '/contact/', label: 'Contact' },
 ];
@@ -17,6 +19,10 @@ const pages = [
 <footer class="site-footer">
   <div class="foot-inner">
     <p class="fit foil" data-fit lang="sa">{temple.invocation}</p>
+    <div class="yadevi">
+      <p class="sk" lang="sa">{verses.yaDevi.lines.join(' ')}</p>
+      <p class="mean">“{verses.yaDevi.meaning}” <span>{verses.yaDevi.source}</span></p>
+    </div>
     <div class="cols">
       <div>
         <h3>{temple.name}</h3>
@@ -25,6 +31,7 @@ const pages = [
         <a href={`tel:${temple.phoneE164}`}>{temple.phone}</a>
         <a href={temple.whatsapp} target="_blank" rel="noopener">WhatsApp {temple.phone}</a>
         <a href={`mailto:${temple.email}`}>{temple.email}</a>
+        <a href={updatesHref} target="_blank" rel="noopener" class="upd">Festival updates on WhatsApp</a>
         {social.map(([name, url]) => <a href={url} target="_blank" rel="noopener" class="cap">{name}</a>)}
       </div>
       <div>
@@ -45,6 +52,11 @@ const pages = [
   .site-footer { position: relative; background: #240606; color: var(--cream); padding: clamp(40px, 5vw, 80px) 0 28px; overflow: hidden; }
   .foot-inner { max-width: 1760px; margin: 0 auto; padding-inline: var(--pad); }
   .fit { font-size: 9.2vw; padding-block: .08em; }
+  .yadevi { text-align: center; margin-top: clamp(14px, 1.6vw, 24px); }
+  .yadevi .sk { font-family: var(--display); color: var(--gold-hi); font-size: clamp(1.1rem, 1.9vw, 1.9rem); line-height: 1.4; }
+  .yadevi .mean { margin-top: 6px; font-size: 16px; color: var(--tint); max-width: 70ch; margin-inline: auto; }
+  .yadevi .mean span { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); }
+  .upd { color: var(--lamp) !important; font-weight: 600; }
   .cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 28px 48px; margin-top: clamp(26px, 3vw, 48px); padding-top: 28px; border-top: 1px solid rgba(242, 179, 61, .4); }
   h3 { font: 700 14px/1.3 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--lamp); margin: 0 0 10px; }
   p, a { font-size: 16.5px; color: var(--tint); text-decoration: none; display: block; line-height: 1.7; margin: 0; }

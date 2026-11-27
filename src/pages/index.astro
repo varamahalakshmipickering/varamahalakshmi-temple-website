@@ -9,7 +9,7 @@ import Icon from '../components/Icon.astro';
 import { Image } from 'astro:assets';
 import { deityImages } from '../data/gallery';
 import { ashtaLakshmi } from '../data/ashta';
-import { temple, services, events, announcement, donation, hoursNote, fmtTime, mapsLink, mapsEmbed, fullAddress } from '../data/temple';
+import { temple, services, events, announcement, donation, hoursNote, fmtTime, mapsLink, mapsEmbed, fullAddress, updatesHref, verses } from '../data/temple';
 import { DAYS, WEEK, sittings, slotText, slotsOf, tagFor, weekly, openEveryDay, earlyDays } from '../lib/hours';
 import { serviceIcon } from '../lib/icons';
 
@@ -36,6 +36,8 @@ const week = WEEK.map((d) => ({ day: d, ...sittings(d), slots: slotsOf(d), tag: 
 // Festivals.
 const fmtDate = (d: string) => new Date(d + 'T12:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 const isWeekly = (season: string) => /^Every /.test(season);
+// Festival countdown: only events the temple has dated (YYYY-MM-DD in temple.ts).
+const dated = events.filter((e) => e.date).map((e) => ({ title: e.title, date: e.date! }));
 
 // Photos (sorted by file name in gallery.ts).
 const pick = (i: number) => deityImages[i % Math.max(deityImages.length, 1)];
@@ -98,14 +100,26 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
         <div class="say">
           <p class="inv" lang="sa">{temple.invocation}</p>
           <h2>Welcome to the home of Sri Mahalakshmi in the Durham Region.</h2>
-          <p class="lead">Come for darshan, daily rituals, special poojas and prasadam.</p>
+          <p class="lead">Come for darshan and receive the blessings of the Divine Mother of prosperity, grace and auspiciousness.</p>
           <div class="row">
-            <a class="btn btn-gold" href="#week">This week's timings</a>
-            <a class="btn btn-ghost" href={temple.whatsapp} target="_blank" rel="noopener">WhatsApp the temple</a>
+            <a class="btn btn-gold" href="/book/">Book a pooja</a>
+            <a class="btn btn-ghost" href="#week">This week's timings</a>
           </div>
         </div>
         <div class="shrine-slot"><Shrine /></div>
         <div class="live">
+          {
+            dated.length > 0 && (
+              <a class="tile glass count" href="/events/" data-countdown={JSON.stringify(dated)} hidden>
+                <span class="days" aria-hidden="true"><b data-cd-n></b><small data-cd-u>days</small></span>
+                <div>
+                  <p class="k">Coming up</p>
+                  <p class="v" data-cd-title></p>
+                  <p class="s" data-cd-when></p>
+                </div>
+              </a>
+            )
+          }
           <div class="tile glass" data-status aria-live="polite">
             <svg class="lamp" viewBox="0 0 48 48" aria-hidden="true">
               <g class="flame"><path d="M24 3c5 6 7 10 7 14a7 7 0 0 1-14 0c0-4 2-8 7-14z" fill="#F2B33D" /><path d="M24 10c2.4 3 3.4 5 3.4 7a3.4 3.4 0 0 1-6.8 0c0-2 1-4 3.4-7z" fill="#FDF3DC" /></g>
@@ -155,55 +169,12 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
       </div>
     </section>
 
-    <section class="light" id="week">
-      <div class="scallop" style="--c:#F2B33D" aria-hidden="true"></div>
-      <div class="wrap">
-        <div class="head" data-reveal>
-          <div><p class="eyebrow">Temple timings</p><h2 class="h2">This week at the temple</h2></div>
-          <p class="aside"><span data-today></span>{weekAside}</p>
-        </div>
-        <div class="arches" data-reveal>
-          {
-            week.map((d) => (
-              <div class="arch" data-day={d.day}>
-                <span class="d">{DAYS[d.day].slice(0, 3)}</span>
-                <span class="n" data-date></span>
-                <span class="slot"><small>Morning</small>{d.morning ? slotText(d.morning) : 'Closed'}</span>
-                <span class={d.evening ? 'slot' : 'slot off'}><small>Evening</small>{d.evening ? slotText(d.evening) : 'Closed'}</span>
-                <span class="tag" data-tag hidden={!d.tag}>{d.tag}</span>
-              </div>
-            ))
-          }
-        </div>
-        <div class="rows">
-          {
-            week.map((d) => (
-              <div class="rowd" data-day={d.day}>
-                <span class="d">{DAYS[d.day]}<small data-date></small></span>
-                <span class="h">
-                  {d.slots.length ? d.slots.map((s, i) => <>{i > 0 && <br />}{slotText(s)}</>) : 'Closed'}
-                  <small data-tag hidden={!d.tag}>{d.tag}</small>
-                </span>
-              </div>
-            ))
-          }
-        </div>
-        <div class="caveat" data-reveal>
-          <span>{hoursNote}</span>
-          <span class="row">
-            <a class="btn btn-maroon" href={tel}><Icon name="phone" size={20} />Call {temple.phone}</a>
-            <a class="btn btn-outline" href={temple.whatsapp} target="_blank" rel="noopener"><Icon name="chat" size={20} />WhatsApp</a>
-          </span>
-        </div>
-      </div>
-    </section>
-
     <section class="dark" id="festivals">
       <div class="scallop" style="--c:#FDF3DC" aria-hidden="true"></div>
       <div class="wrap">
         <div class="head" data-reveal>
-          <div><p class="eyebrow">Through the year</p><h2 class="h2 foil">Festivals &amp; special days</h2></div>
-          <p class="aside">For exact dates and timings, contact the temple on WhatsApp.</p>
+          <div><p class="eyebrow">Through the sacred year</p><h2 class="h2 foil">Festivals &amp; special days</h2></div>
+          <p class="aside">Celebrate the Divine Mother through her sacred days. For exact dates and timings, ask the temple on WhatsApp.</p>
         </div>
         <div class="fest" data-reveal>
           {
@@ -219,7 +190,7 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
             ))
           }
         </div>
-        <p class="more"><a class="btn btn-ghost" href="/events/">All festivals</a></p>
+        <p class="more row"><a class="btn btn-gold" href={updatesHref} target="_blank" rel="noopener"><Icon name="chat" size={20} /><span>Get festival updates on WhatsApp</span></a><a class="btn btn-ghost" href="/events/">All festivals</a></p>
       </div>
     </section>
 
@@ -228,7 +199,7 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
       <div class="wrap">
         <div class="head" data-reveal>
           <div><p class="eyebrow">Worship &amp; seva</p><h2 class="h2">Poojas and sevas</h2></div>
-          <p class="aside">Daily worship to Sri Mahalakshmi, and poojas arranged for your family's occasions.</p>
+          <p class="aside">Offer your prayers at Amma's lotus feet: daily worship, and poojas for every sacred milestone in your family's life.</p>
         </div>
         <div class="bento">
           {
@@ -251,8 +222,9 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
           <article class="cell c-f" data-reveal>
             <h3>Arrange a pooja for your family</h3>
             <div class="row">
-              <a class="btn btn-gold" href={askPooja} target="_blank" rel="noopener">WhatsApp the temple</a>
-              <a class="btn btn-ghost" href={tel}>Call {temple.phone}</a>
+              <a class="btn btn-gold" href="/book/">Book online</a>
+              <a class="btn btn-ghost" href={askPooja} target="_blank" rel="noopener">WhatsApp the temple</a>
+              <a class="btn btn-ghost" href={tel}>Call</a>
             </div>
           </article>
         </div>
@@ -265,14 +237,15 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
       <div class="scallop" style="--c:#4a0f0f" aria-hidden="true"></div>
       <div class="wrap visit">
         <div data-reveal>
-          <p class="eyebrow">Visit the temple</p>
+          <p class="eyebrow">Come for darshan</p>
           <h2 class="addr">{streetParts.map((p) => <span>{p},</span>)}<span>{temple.address.city}</span></h2>
           <div class="contact">
             <a href={tel}><span class="k">Phone</span><span class="v">{temple.phone}</span></a>
             <a href={temple.whatsapp} target="_blank" rel="noopener"><span class="k">WhatsApp</span><span class="v">Message the temple</span></a>
             <a href={`mailto:${temple.email}`} class="wide"><span class="k">Email</span><span class="v">{temple.email}</span></a>
           </div>
-          <p class="about">{temple.name}, also known as {temple.altNames.join(' and ')}, is located at {fullAddress}.</p>
+          <p class="about">{temple.name}, also known as {temple.altNames.join(' and ')}, is located at {fullAddress}. All are welcome to receive Amma's darshan.</p>
+          <p class="first"><a href="/timings/#first-visit">Coming for the first time? Read the visitor guide <Icon name="arrow" size={18} /></a></p>
           {
             visitPhotos.length > 0 && (
               <div class="photos">
@@ -290,6 +263,13 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
 
     <section class="dark" id="ashta">
       <div class="scallop" style="--c:#FDF3DC" aria-hidden="true"></div>
+      <div class="wrap verse" data-reveal>
+        <p class="eyebrow">Sacred verse</p>
+        <p class="sk" lang="sa">{verses.ashtakam.lines.map((l) => <span>{l}</span>)}</p>
+        <p class="rom">{verses.ashtakam.roman.map((l) => <span>{l}</span>)}</p>
+        <p class="mean">{verses.ashtakam.meaning}</p>
+        <p class="src">{verses.ashtakam.source}</p>
+      </div>
       <div class="wrap ashta">
         <div class="lotus" data-reveal>
           <svg viewBox="-320 -320 640 640" role="group" aria-label="Eight petals, one for each form of Lakshmi">
@@ -327,7 +307,7 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
       <div class="scallop" style="--c:#7A1F1F" aria-hidden="true"></div>
       <div class="wrap">
         <div class="head" data-reveal>
-          <div><p class="eyebrow">Support the temple</p><h2 class="h2">{countWord} ways to give</h2></div>
+          <div><p class="eyebrow">Dakshina &amp; seva</p><h2 class="h2">{countWord} ways to give</h2></div>
           <p class="aside">{donation.note}</p>
         </div>
         <div class="give" style={`--n:${give.length}`}>
@@ -345,6 +325,49 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
           }
         </div>
         <p class="more"><a class="btn btn-outline" href="/donate/">More about giving</a></p>
+      </div>
+    </section>
+
+    <section class="light warm" id="week">
+      <div class="scallop" style="--c:#FDF3DC" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <div><p class="eyebrow">Darshan timings</p><h2 class="h2">This week at the temple</h2></div>
+          <p class="aside"><span data-today></span>{weekAside}</p>
+        </div>
+        <div class="arches" data-reveal>
+          {
+            week.map((d) => (
+              <div class="arch" data-day={d.day}>
+                <span class="d">{DAYS[d.day].slice(0, 3)}</span>
+                <span class="n" data-date></span>
+                <span class="slot"><small>Morning</small>{d.morning ? slotText(d.morning) : 'Closed'}</span>
+                <span class={d.evening ? 'slot' : 'slot off'}><small>Evening</small>{d.evening ? slotText(d.evening) : 'Closed'}</span>
+                <span class="tag" data-tag hidden={!d.tag}>{d.tag}</span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="rows">
+          {
+            week.map((d) => (
+              <div class="rowd" data-day={d.day}>
+                <span class="d">{DAYS[d.day]}<small data-date></small></span>
+                <span class="h">
+                  {d.slots.length ? d.slots.map((s, i) => <>{i > 0 && <br />}{slotText(s)}</>) : 'Closed'}
+                  <small data-tag hidden={!d.tag}>{d.tag}</small>
+                </span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="caveat" data-reveal>
+          <span>{hoursNote}</span>
+          <span class="row">
+            <a class="btn btn-maroon" href={tel}><Icon name="phone" size={20} />Call {temple.phone}</a>
+            <a class="btn btn-outline" href={temple.whatsapp} target="_blank" rel="noopener"><Icon name="chat" size={20} />WhatsApp</a>
+          </span>
+        </div>
       </div>
     </section>
 
@@ -398,6 +421,26 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
       tag.hidden = false;
     }
   });
+
+  // Festival countdown: the next festival the temple has dated, if it is within 60 days.
+  const cd = $('[data-countdown]');
+  if (cd) {
+    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: temple.timeZone }).format(new Date());
+    const next = (JSON.parse(cd.dataset.countdown!) as { title: string; date: string }[])
+      .filter((e) => e.date >= todayIso)
+      .sort((a, b) => a.date.localeCompare(b.date))[0];
+    if (next) {
+      const days = Math.round((Date.parse(next.date) - Date.parse(todayIso)) / 864e5);
+      if (days <= 60) {
+        const nice = new Date(next.date + 'T12:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
+        $('[data-cd-n]', cd)!.textContent = days === 0 ? 'Today' : String(days);
+        $('[data-cd-u]', cd)!.textContent = days === 0 ? '' : days === 1 ? 'day' : 'days';
+        $('[data-cd-title]', cd)!.textContent = next.title;
+        $('[data-cd-when]', cd)!.textContent = days === 0 ? 'Celebrated today at the temple' : `${days === 1 ? 'Tomorrow' : `In ${days} days`} · ${nice}`;
+        cd.hidden = false;
+      }
+    }
+  }
 
   // Ashta Lakshmi: eight petals, the names as buttons beside them.
   const petals = $$<SVGGElement>('.petal');
@@ -483,6 +526,8 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
 
   /* light and dark bands */
   .light { position: relative; background: var(--cream); background-image: radial-gradient(rgba(94, 20, 20, .11) 1.3px, transparent 1.6px); background-size: 26px 26px; color: var(--ink); padding-block: clamp(56px, 7vw, 120px); }
+  .warm .caveat { background: var(--cream); box-shadow: var(--clay); }
+  .light.warm { background-color: #F5E2B8; background-image: radial-gradient(rgba(94, 20, 20, .13) 1.3px, transparent 1.6px); }
   .dark { position: relative; background: linear-gradient(170deg, #2e0808, #5e1414 60%, #7a1f1f); color: var(--cream); padding-block: clamp(56px, 7vw, 120px); overflow: hidden; }
   .dark h2, .dark h3 { color: var(--cream); }
   .scallop { position: absolute; left: 0; right: 0; top: -1px; height: 20px; background: radial-gradient(circle at 18px 0, var(--c) 17px, transparent 18px) repeat-x; background-size: 36px 20px; z-index: 3; }
@@ -537,7 +582,7 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
   .cell:hover { transform: translateY(-4px); }
   .cell h3 { font-size: clamp(1.55rem, 2.1vw, 2.5rem); line-height: 1.05; color: var(--ground); }
   .cell p { font-size: clamp(16px, 1.12vw, 18.5px); }
-  .cell .ico { width: 58px; height: 58px; border-radius: 18px; background: var(--lamp); color: var(--ground); display: grid; place-items: center; box-shadow: var(--clay-gold); margin-bottom: auto; }
+  .cell .ico { width: 58px; height: 58px; border-radius: 18px; background: var(--lamp); color: var(--ground); display: grid; place-items: center; box-shadow: var(--clay-gold); margin-bottom: 14px; flex: 0 0 auto; }
   .c-a { grid-column: span 5; grid-row: span 2; overflow: hidden; color: var(--cream); justify-content: flex-end; min-height: 480px; background: #2e0808; }
   .c-a :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
   .c-a:hover :global(img) { transform: scale(1.04); }
@@ -567,6 +612,22 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
   .photos :global(img:nth-child(2)) { transform: translateY(-10px) rotate(1.5deg); }
   .photos :global(img:nth-child(3)) { transform: rotate(3.5deg); }
 
+  /* festival countdown tile */
+  .count .days { flex: 0 0 72px; height: 72px; border-radius: 20px; display: grid; place-content: center; text-align: center; background: var(--lamp); color: var(--ground); box-shadow: var(--clay-gold); line-height: 1; }
+  .count .days b { font-family: var(--display); font-weight: 400; font-size: 2rem; }
+  .count .days small { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+
+  /* sacred verse */
+  .verse { text-align: center; max-width: 1100px; margin-bottom: clamp(40px, 5vw, 80px); }
+  .verse .sk { font-family: var(--display); font-size: clamp(1.6rem, 3.6vw, 3.4rem); line-height: 1.35; margin: .3em 0 .5em; background: linear-gradient(180deg, #fff3c9, #f9d684 30%, #f2b33d 60%, #d9a521); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .verse span { display: block; }
+  .verse .rom { font-style: italic; font-size: clamp(16px, 1.3vw, 20px); color: var(--tint); margin-bottom: 1em; }
+  .verse .mean { font-size: clamp(17px, 1.35vw, 21px); max-width: 62ch; margin: 0 auto .8em; color: var(--cream); }
+  .verse .src { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); }
+  .verse::after { content: ''; display: block; width: 160px; height: 14px; margin: clamp(28px, 3vw, 44px) auto 0; background: radial-gradient(circle, var(--lamp) 3px, transparent 4px) center / 14px 14px no-repeat, linear-gradient(var(--lamp), var(--lamp)) center / 100% 1px no-repeat; }
+  .first { margin-top: 14px !important; }
+  .first a { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ground); text-underline-offset: 4px; }
+
   /* ashta lakshmi */
   .ashta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(22px, 4vw, 80px); align-items: center; }
   .lotus { position: relative; width: min(100%, 640px); aspect-ratio: 1; margin-inline: auto; }
@@ -591,11 +652,11 @@ const sparks = Array.from({ length: 26 }, (_, j) => {
 
   /* give */
   .give { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 24px); }
-  .give .cell { min-height: 250px; grid-column: auto; }
-  .give .num { font-family: var(--display); font-size: clamp(3rem, 5vw, 5.4rem); line-height: .9; color: var(--lamp); -webkit-text-stroke: 1px var(--gold-lo); margin-bottom: auto; }
+  .give .cell { min-height: 0; grid-column: auto; }
+  .give .num { font-family: var(--display); font-size: clamp(3rem, 5vw, 5.4rem); line-height: .9; color: var(--lamp); -webkit-text-stroke: 1px var(--gold-lo); margin-bottom: 12px; }
   .give .email { font-weight: 700; color: var(--ground); overflow-wrap: anywhere; }
   .give .small { font-size: 15px; color: var(--muted); }
-  .give .btn { align-self: flex-start; margin-top: 8px; }
+  .give .btn { align-self: flex-start; margin-top: auto; }
 
   /* phone bar */
   .bar { display: none; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; border-radius: 26px; background: rgba(46, 8, 8, .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(242, 179, 61, .5); box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }

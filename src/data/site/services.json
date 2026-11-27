@@ -1,0 +1,24 @@
+{
+  "services": [
+    {
+      "title": "Daily Rituals",
+      "text": "Abhishekam, alankaram, archana and aarti are offered to Sri Mahalakshmi every day during temple hours."
+    },
+    {
+      "title": "Nitya Seva",
+      "text": "Take part in Amma’s daily worship by offering seva regularly in your family’s name."
+    },
+    {
+      "title": "Special Poojas",
+      "text": "Poojas for birthdays, anniversaries, griha pravesam, new beginnings and other occasions. Contact the temple to arrange."
+    },
+    {
+      "title": "Seva Sponsorships",
+      "text": "Sponsor a pooja, festival or annadanam in the name of your family. Contact the temple for details."
+    },
+    {
+      "title": "Prasadam",
+      "text": "Amma’s blessed prasadam is shared with devotees after poojas and on festival days."
+    }
+  ]
+}

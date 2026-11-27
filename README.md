@@ -33,3 +33,44 @@ Drop deity/temple photos into `src/assets/deities/` (any name, .jpg/.png/.webp).
 ## Deploy
 
 Any static host works (Netlify, Vercel, Cloudflare Pages, GitHub Pages): build command `npm run build`, output directory `dist`.
+
+## Features added (Nov 2026)
+
+- **Pooja & seva booking** (`/book/`): a Netlify form. After deploying, in Netlify go to
+  **Forms → Enable form detection**, redeploy once, then **Forms → Form notifications → Email**
+  to send each request to the temple's inbox. Requests also appear under **Forms → pooja-booking**.
+- **Festival countdown**: add `date: 'YYYY-MM-DD'` to a festival in `src/data/temple.ts`;
+  the homepage shows "Coming up · in N days" from 60 days before.
+- **First-visit guide**: `firstVisit` in `src/data/temple.ts`, shown on `/timings/#first-visit`.
+  Set `temple.parking` to add a parking answer.
+- **Darshan gallery** (`/gallery/`): built from `src/assets/deities/`. The category comes from a
+  word in the file name: pooja, utsavam, alankaram, sannidhi (otherwise "Darshan").
+- **Festival updates on WhatsApp**: set `temple.updatesLink` to the temple's WhatsApp channel
+  invite link; until then the button opens a WhatsApp message asking to be added.
+- **Notice-board poster** (`/poster/`): A4 page with a QR code to the site; open it and press Print.
+- **Aarti trail**: the small diya at the right edge on large screens (`src/components/AartiTrail.astro`).
+
+## Website editor for the committee (`/admin/`)
+
+Committee members edit the site at **https://varamahalakshmi.netlify.app/admin/** with no code:
+announcement banner, temple hours, festivals (and their dates), poojas and services,
+contact details and links, and photos (Media → Upload). Each save is a commit to GitHub and
+Netlify rebuilds the live site in about a minute.
+
+Editable content lives in `src/data/site/*.json`; photos in `src/assets/deities/`.
+The editor is Decap CMS (`public/admin/`), signing in with GitHub.
+
+One-time setup:
+1. Netlify: **Site configuration → Build & deploy → Link repository** to this GitHub repo (branch `main`).
+2. GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App**.
+   Homepage URL `https://varamahalakshmi.netlify.app`, callback URL `https://api.netlify.com/auth/done`.
+   Copy the Client ID and generate a Client secret.
+3. Netlify: **Site configuration → Access & security → OAuth → Install provider → GitHub**, paste both.
+4. Each committee member needs a free GitHub account, added to this repo as a collaborator
+   (repo **Settings → Collaborators**) with write access.
+
+## Festival calendar
+
+- `/calendar/festivals.ics`: every festival with a date, plus weekly ones like the Friday pooja.
+  Devotees can subscribe from the Festivals page; new dates reach their phones automatically.
+- `/calendar/<festival>.ics`: one festival, for the "Add to calendar" buttons. Google Calendar links too.
