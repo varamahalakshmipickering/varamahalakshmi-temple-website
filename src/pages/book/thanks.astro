@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { temple } from '../../data/temple';
+---
+
+<Base title="Request received" description={`Your pooja request has reached ${temple.name}.`}>
+  <section class="thanks">
+    <div class="box">
+      <svg class="diya" viewBox="0 0 48 48" aria-hidden="true">
+        <g class="flame"><path d="M24 3c5 6 7 10 7 14a7 7 0 0 1-14 0c0-4 2-8 7-14z" fill="#F2B33D" /><path d="M24 10c2.4 3 3.4 5 3.4 7a3.4 3.4 0 0 1-6.8 0c0-2 1-4 3.4-7z" fill="#FDF3DC" /></g>
+        <path d="M5 29h38c-1 9-8 13-19 13S6 38 5 29z" fill="#F2B33D" />
+      </svg>
+      <p class="inv" lang="sa">{temple.invocation}</p>
+      <h1>Your request has reached the temple</h1>
+      <p class="lead">The temple will contact you soon to confirm the date, the time and the details of your pooja.</p>
+      <p class="bless">May Sri Mahalakshmi bless you and your family with health, harmony and abundance.</p>
+      <div class="btn-row">
+        <a class="btn btn-gold" href="/">Back to the home page</a>
+        <a class="btn btn-ghost" href={temple.whatsapp} target="_blank" rel="noopener"><Icon name="chat" size={20} />WhatsApp the temple</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .thanks { min-height: 70vh; display: grid; place-items: center; padding: clamp(48px, 8vw, 120px) var(--pad); text-align: center; color: var(--cream); background: radial-gradient(ellipse 50% 60% at 50% 35%, rgba(242, 179, 61, .38), transparent 65%), linear-gradient(165deg, var(--deep), var(--ground) 55%, var(--lift)); }
+  .box { max-width: 720px; }
+  .diya { width: 88px; height: 88px; margin: 0 auto 10px; display: block; filter: drop-shadow(0 0 18px rgba(255, 180, 60, .7)); }
+  .flame { transform-box: fill-box; transform-origin: 50% 90%; animation: f 1.5s ease-in-out infinite alternate; }
+  @keyframes f { from { transform: scale(1) rotate(-2deg); } to { transform: scale(1.06, .95) rotate(2deg); } }
+  .inv { font-family: var(--display); color: var(--lamp); font-size: 1.5rem; margin: 0; }
+  h1 { color: var(--cream); font-size: clamp(2.2rem, 5vw, 4rem); margin: .2em 0 .3em; }
+  .lead { color: var(--cream); margin-inline: auto; }
+  .bless { font-family: var(--display); color: var(--gold-hi); font-size: clamp(1.2rem, 1.8vw, 1.6rem); margin: 1.2em auto; max-width: 30ch; }
+  .btn-row { justify-content: center; }
+</style>

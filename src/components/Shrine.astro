@@ -1,7 +1,7 @@
 ---
 // Hero sanctum: the main deity photo inside a golden Prabhavali (thiruvachi)
 // with a ring of flames, a slowly turning lotus mandala, a lotus seat
-// (padma peetham), hanging temple bells and diyas. All vector, no images.
+// (padma peetham) and diyas. All vector, no images.
 import { Image } from 'astro:assets';
 import { mainDeity } from '../data/gallery';
 
@@ -125,24 +125,6 @@ const front = Array.from({ length: 6 }, (_, i) => ({ cx: 62.5 + i * 35, rot: (i 
           <circle cx="150" cy="97" r="3.4" fill="#e11d48" stroke="#fff1c1" stroke-width="1.2" />
         </svg>
 
-        {/* Hanging temple bells */}
-        {['left', 'right'].map((side) => (
-          <svg class={`bell ${side}`} viewBox="0 0 40 150" aria-hidden="true">
-            <defs>
-              <linearGradient id={`g-bell-${side}`} x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#8a5a0b" />
-                <stop offset=".35" stop-color="#ffe7a3" />
-                <stop offset=".7" stop-color="#d9a521" />
-                <stop offset="1" stop-color="#7d4e08" />
-              </linearGradient>
-            </defs>
-            {Array.from({ length: 9 }, (_, i) => <ellipse cx="20" cy={4 + i * 9} rx="2.6" ry="4.2" fill="none" stroke="#e2ad2e" stroke-width="1.6" />)}
-            <circle cx="20" cy="88" r="4" fill={`url(#g-bell-${side})`} />
-            <path d="M9 126 Q8 96 20 92 Q32 96 31 126 L35 131 L5 131Z" fill={`url(#g-bell-${side})`} stroke="#5c3a06" stroke-width=".6" />
-            <path d="M12 104 Q20 100 28 104" fill="none" stroke="#fff1c1" stroke-width="1" opacity=".7" />
-            <circle cx="20" cy="136" r="4" fill="#b37d12" />
-          </svg>
-        ))}
 
         <div class="diya left" aria-hidden="true"><span class="flame" /></div>
         <div class="diya right" aria-hidden="true"><span class="flame" /></div>
@@ -194,10 +176,6 @@ const front = Array.from({ length: 6 }, (_, i) => ({ cx: 62.5 + i * 35, rot: (i 
     filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .45));
   }
 
-  .bell { position: absolute; top: -2%; width: 9%; transform-origin: 50% 0; z-index: 3; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4)); }
-  .bell.left { left: 1%; animation: swing 3.6s ease-in-out infinite; }
-  .bell.right { right: 1%; animation: swing 3.6s ease-in-out infinite -1.8s; }
-  @keyframes swing { 0%, 100% { rotate: 6deg; } 50% { rotate: -6deg; } }
 
   .diya {
     position: absolute; top: 80%; width: 13%; aspect-ratio: 56 / 22; z-index: 3;
@@ -225,6 +203,6 @@ const front = Array.from({ length: 6 }, (_, i) => ({ cx: 62.5 + i * 35, rot: (i 
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mandala, .jwala g, .bell, .glow, .shine, .flame { animation: none; }
+    .mandala, .jwala g, .glow, .shine, .flame { animation: none; }
   }
 </style>

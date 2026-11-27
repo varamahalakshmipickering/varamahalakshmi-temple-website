@@ -1,0 +1,106 @@
+# Temple website editor (Decap CMS). Every save is a commit to GitHub;
+# Netlify then rebuilds the live site in about a minute.
+backend:
+  name: github
+  repo: vbionsoftwaresolutions/vbion-mahalakshmi-temple
+  branch: main
+  base_url: https://api.netlify.com
+  commit_messages:
+    update: "Update {{collection}} “{{slug}}” (website editor)"
+    uploadMedia: "Add photo “{{path}}” (website editor)"
+    deleteMedia: "Remove photo “{{path}}” (website editor)"
+
+site_url: https://varamahalakshmi.netlify.app
+display_url: https://varamahalakshmi.netlify.app
+logo_url: /favicon.svg
+locale: en
+
+# Photos: everything in this folder appears in the gallery and the darshan carousel.
+# The first photo by file name is the main photo in the homepage shrine.
+media_folder: src/assets/deities
+public_folder: /src/assets/deities
+
+collections:
+  - name: temple
+    label: Temple information
+    editor:
+      preview: false
+    files:
+      - name: announcement
+        label: Announcement banner
+        file: src/data/site/announcement.json
+        description: The gold strip at the top of the home page. Leave the text empty to hide it.
+        fields:
+          - { name: text, label: Banner text, widget: string, required: false }
+          - { name: link, label: Link (optional), widget: string, required: false, hint: "A page on this site, e.g. /events/ or /book/" }
+          - { name: linkLabel, label: Link text, widget: string, required: false, hint: "e.g. See festivals" }
+
+      - name: hours
+        label: Temple hours
+        file: src/data/site/hours.json
+        description: Opening times for each day. Add a second time for an evening opening; remove all times for a day the temple is closed.
+        fields:
+          - { name: note, label: Note under the hours, widget: string }
+          - name: days
+            label: Days
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            collapsed: true
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: Day, widget: select, options: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday] }
+              - name: slots
+                label: Open times
+                widget: list
+                required: false
+                summary: "{{fields.open}} – {{fields.close}}"
+                fields:
+                  - { name: open, label: Opens, widget: string, pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Use 24-hour time, e.g. 07:00, 13:00 or 17:30'], hint: "24-hour time, e.g. 09:00" }
+                  - { name: close, label: Closes, widget: string, pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Use 24-hour time, e.g. 07:00, 13:00 or 17:30'], hint: "24-hour time, e.g. 13:00" }
+
+      - name: festivals
+        label: Festivals and special days
+        file: src/data/site/festivals.json
+        description: Add the date once it is confirmed. Dated festivals get a countdown on the home page and "Add to calendar" buttons.
+        fields:
+          - name: festivals
+            label: Festivals
+            widget: list
+            collapsed: true
+            summary: "{{fields.title}} · {{fields.date}}"
+            fields:
+              - { name: title, label: Festival name, widget: string }
+              - { name: season, label: When (in words), widget: string, hint: "e.g. September / October, or Every Friday" }
+              - { name: date, label: Date (leave empty if not announced), widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, picker_utc: true, required: false }
+              - { name: text, label: Description, widget: text }
+
+      - name: services
+        label: Poojas and services
+        file: src/data/site/services.json
+        description: The first service is shown with a large photo on the home page.
+        fields:
+          - name: services
+            label: Services
+            widget: list
+            collapsed: true
+            summary: "{{fields.title}}"
+            fields:
+              - { name: title, label: Name, widget: string }
+              - { name: text, label: Description, widget: text }
+
+      - name: contact
+        label: Contact, donations and links
+        file: src/data/site/contact.json
+        description: Empty fields are hidden on the website.
+        fields:
+          - { name: phone, label: Phone (as shown), widget: string, hint: "e.g. +1 (416) 879-0966" }
+          - { name: phoneE164, label: Phone for links and WhatsApp, widget: string, pattern: ['^\+[0-9]{8,15}$', 'Use + and digits only, e.g. +14168790966'] }
+          - { name: email, label: Email, widget: string }
+          - { name: etransferEmail, label: Interac e-Transfer email, widget: string, required: false }
+          - { name: updatesLink, label: WhatsApp channel invite link, widget: string, required: false, hint: "For the Get festival updates button" }
+          - { name: parking, label: Parking directions, widget: text, required: false, hint: "Shown in the visitor guide" }
+          - { name: facebook, label: Facebook page link, widget: string, required: false }
+          - { name: instagram, label: Instagram link, widget: string, required: false }
+          - { name: youtube, label: YouTube link, widget: string, required: false }
