@@ -5,6 +5,7 @@
 import * as A from 'astronomy-engine';
 
 const TZ = 'America/Toronto';
+export const PLACE = 'Pickering, Toronto (GTA), Canada';
 // Years that have a Panchangam page. Add a year here to publish it.
 export const PANCHANG_YEARS = [2025, 2026, 2027, 2028, 2029, 2030];
 const observer = new A.Observer(43.8384, -79.0868, 100); // Pickering, ON
