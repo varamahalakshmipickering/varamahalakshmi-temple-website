@@ -107,7 +107,14 @@ const part = (rise: Date, set: Date, n: number) => {
 
 const sunriseOn = (y: number, m: number, d: number) => A.SearchRiseSet(A.Body.Sun, observer, +1, A.MakeTime(new Date(Date.UTC(y, m, d, 5))), 1)!.date;
 
+// Each year is worked out once per build and shared by the pages that use it.
+const cache = new Map<number, PanchangDay[]>();
 export function panchangYear(year: number): PanchangDay[] {
+  if (!cache.has(year)) cache.set(year, computeYear(year));
+  return cache.get(year)!;
+}
+
+function computeYear(year: number): PanchangDay[] {
   // New moons around the year give the lunar months (named by the Sun's sign at the new moon;
   // a month whose next new moon falls in the same sign is Adhika, the extra month).
   const moons: { t: Date; rasi: number }[] = [];
