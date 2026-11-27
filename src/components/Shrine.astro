@@ -25,7 +25,6 @@ const front = Array.from({ length: 6 }, (_, i) => ({ cx: 62.5 + i * 35, rot: (i 
 ---
 
 <div class="hero-visual">
-  <div class="lotus-canvas" id="lotus" aria-hidden="true"></div>
   {
     mainDeity && (
       <div class="shrine">
@@ -87,7 +86,7 @@ const front = Array.from({ length: 6 }, (_, i) => ({ cx: 62.5 + i * 35, rot: (i 
         {/* Deity portrait */}
         <div class="portrait-wrap" data-tilt="8">
           <div class="portrait">
-            <Image src={mainDeity.src} alt={mainDeity.caption} widths={[320, 480, 640]} sizes="(max-width: 860px) 55vw, 260px" loading="eager" fetchpriority="high" />
+            <Image src={mainDeity.src} alt={mainDeity.caption} widths={[320, 480, 640]} sizes="(max-width: 1079px) 30vw, 300px" loading="eager" fetchpriority="high" />
             <div class="shine" aria-hidden="true" />
           </div>
         </div>
@@ -153,12 +152,11 @@ const front = Array.from({ length: 6 }, (_, i) => ({ cx: 62.5 + i * 35, rot: (i 
 </div>
 
 <style>
-  .hero-visual { position: relative; height: 100%; min-height: 560px; display: grid; place-items: center; }
-  .lotus-canvas { position: absolute; inset: 0; }
-  .lotus-canvas :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  /* The parent sets the width; the shrine fills it. */
+  .hero-visual { position: relative; width: 100%; display: grid; place-items: center; }
 
   /* Square-ish stage; everything is positioned in % of it. Centre of the circle = (50%, 41%). */
-  .shrine { position: relative; width: min(460px, 88vw); aspect-ratio: 1 / 1.22; z-index: 2; }
+  .shrine { position: relative; width: 100%; aspect-ratio: 1 / 1.22; z-index: 2; }
   .glow {
     position: absolute; left: 50%; top: 41%; width: 110%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
     background: radial-gradient(circle, rgba(255, 210, 120, .55), rgba(232, 137, 29, .2) 42%, transparent 66%);
@@ -226,9 +224,6 @@ const front = Array.from({ length: 6 }, (_, i) => ({ cx: 62.5 + i * 35, rot: (i 
     100% { transform: scale(1, .98) rotate(-2deg); }
   }
 
-  @media (max-width: 860px) {
-    .hero-visual { min-height: auto; padding: 24px 0 8px; }
-  }
   @media (prefers-reduced-motion: reduce) {
     .mandala, .jwala g, .bell, .glow, .shine, .flame { animation: none; }
   }

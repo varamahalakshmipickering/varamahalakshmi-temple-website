@@ -1,43 +1,58 @@
 ---
-import { temple, fullAddress, mapsLink } from '../data/temple';
+import { temple, fullAddress, mapsLink, hoursNote } from '../data/temple';
+import { groupedHours } from '../lib/hours';
 const year = new Date().getFullYear();
 const social = Object.entries(temple.social).filter(([, url]) => url);
+const week = groupedHours();
+const pages = [
+  { href: '/', label: 'Home' },
+  { href: '/about/', label: 'About the temple' },
+  { href: '/timings/', label: 'Timings and services' },
+  { href: '/events/', label: 'Festivals' },
+  { href: '/donate/', label: 'Donate' },
+  { href: '/contact/', label: 'Contact' },
+];
 ---
 
 <footer class="site-footer">
-  <div class="container footer-grid">
-    <div>
-      <h3>{temple.name}</h3>
-      <p class="muted">Also known as {temple.altNames.join(' and ')}.</p>
-      <p class="deva">{temple.invocation}</p>
+  <div class="foot-inner">
+    <p class="fit foil" data-fit lang="sa">{temple.invocation}</p>
+    <div class="cols">
+      <div>
+        <h3>{temple.name}</h3>
+        <p>Also known as {temple.altNames.join(' and ')}.</p>
+        <a href={mapsLink} target="_blank" rel="noopener">{fullAddress}</a>
+        <a href={`tel:${temple.phoneE164}`}>{temple.phone}</a>
+        <a href={temple.whatsapp} target="_blank" rel="noopener">WhatsApp {temple.phone}</a>
+        <a href={`mailto:${temple.email}`}>{temple.email}</a>
+        {social.map(([name, url]) => <a href={url} target="_blank" rel="noopener" class="cap">{name}</a>)}
+      </div>
+      <div>
+        <h3>Timings</h3>
+        {week.map((g) => <p><span class="day">{g.label}:</span> {g.text}</p>)}
+        <p class="note">{hoursNote}</p>
+      </div>
+      <div>
+        <h3>Pages</h3>
+        {pages.map((p) => <a href={p.href}>{p.label}</a>)}
+      </div>
     </div>
-    <div>
-      <h4>Visit</h4>
-      <p><a href={mapsLink} target="_blank" rel="noopener">{fullAddress}</a></p>
-      <p><a href="/timings/">Temple timings →</a></p>
-    </div>
-    <div>
-      <h4>Contact</h4>
-      <ul class="list-plain">
-        <li>Phone: <a href={`tel:${temple.phoneE164}`}>{temple.phone}</a></li>
-        <li>WhatsApp: <a href={temple.whatsapp} target="_blank" rel="noopener">{temple.phone}</a></li>
-        <li>Email: <a href={`mailto:${temple.email}`}>{temple.email}</a></li>
-        {social.map(([name, url]) => <li><a href={url} target="_blank" rel="noopener" class="cap">{name}</a></li>)}
-      </ul>
-    </div>
+    <p class="fine">© {year} {temple.name}, Pickering, Ontario</p>
   </div>
-  <div class="container copyright">© {year} {temple.name}, Pickering, Ontario</div>
 </footer>
 
 <style>
-  .site-footer { background: var(--maroon-dark); color: #f3e6d6; padding: 56px 0 24px; margin-top: 0; }
-  .footer-grid { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  h3, h4 { color: var(--gold-soft); font-family: var(--serif); }
-  h4 { font-size: 1.25rem; margin: 0 0 0.6em; }
-  a { color: #fff; }
-  a:hover { color: var(--gold-soft); }
-  .muted { color: #d9c4ad; }
-  .deva { font-family: var(--deva); color: var(--gold-soft); font-size: 1.1rem; }
+  .site-footer { position: relative; background: #240606; color: var(--cream); padding: clamp(40px, 5vw, 80px) 0 28px; overflow: hidden; }
+  .foot-inner { max-width: 1760px; margin: 0 auto; padding-inline: var(--pad); }
+  .fit { font-size: 9.2vw; padding-block: .08em; }
+  .cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 28px 48px; margin-top: clamp(26px, 3vw, 48px); padding-top: 28px; border-top: 1px solid rgba(242, 179, 61, .4); }
+  h3 { font: 700 14px/1.3 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--lamp); margin: 0 0 10px; }
+  p, a { font-size: 16.5px; color: var(--tint); text-decoration: none; display: block; line-height: 1.7; margin: 0; }
+  a:hover { color: var(--lamp); }
+  .day { font-weight: 600; color: var(--cream); }
+  .note { margin-top: 10px; color: var(--cream); font-weight: 600; }
   .cap { text-transform: capitalize; }
-  .copyright { border-top: 1px solid rgba(255, 255, 255, 0.15); margin-top: 32px; padding-top: 18px; font-size: 0.85rem; color: #d9c4ad; }
+  .fine { margin-top: 26px; font-size: 14px; color: #d9c59c; }
+  @media (max-width: 1079px) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
 </style>

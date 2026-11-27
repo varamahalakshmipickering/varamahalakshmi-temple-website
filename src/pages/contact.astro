@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import PageHead from '../components/PageHead.astro';
 import HoursTable from '../components/HoursTable.astro';
 import { temple, fullAddress, mapsLink, mapsEmbed } from '../data/temple';
@@ -11,13 +12,13 @@ import { temple, fullAddress, mapsLink, mapsEmbed } from '../data/temple';
   <section class="section">
     <div class="container grid grid-3">
       <a class="card contact-card" href={`tel:${temple.phoneE164}`} data-reveal data-tilt="10">
-        <div class="icon pop">📞</div><h3 class="pop">Call</h3><p>{temple.phone}</p>
+        <div class="icon pop"><Icon name="phone" size={32} /></div><h3 class="pop">Call</h3><p>{temple.phone}</p>
       </a>
       <a class="card contact-card" href={temple.whatsapp} target="_blank" rel="noopener" data-reveal data-tilt="10">
-        <div class="icon pop">💬</div><h3 class="pop">WhatsApp</h3><p>{temple.phone}</p>
+        <div class="icon pop"><Icon name="chat" size={32} /></div><h3 class="pop">WhatsApp</h3><p>{temple.phone}</p>
       </a>
       <a class="card contact-card" href={`mailto:${temple.email}`} data-reveal data-tilt="10">
-        <div class="icon pop">✉️</div><h3 class="pop">Email</h3><p>{temple.email}</p>
+        <div class="icon pop"><Icon name="mail" size={32} /></div><h3 class="pop">Email</h3><p>{temple.email}</p>
       </a>
     </div>
   </section>
@@ -67,6 +68,7 @@ import { temple, fullAddress, mapsLink, mapsEmbed } from '../data/temple';
 <style>
   .top { align-items: start; gap: 40px; }
   .contact-card { display: block; text-decoration: none; color: inherit; text-align: center; }
+  .contact-card .icon { margin-inline: auto; }
   .contact-card p { color: var(--maroon); font-weight: 600; word-break: break-word; }
   .muted { color: var(--muted); }
   .form { display: grid; gap: 14px; }

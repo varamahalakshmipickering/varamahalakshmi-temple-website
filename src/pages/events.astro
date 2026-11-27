@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import PageHead from '../components/PageHead.astro';
 import { temple, events } from '../data/temple';
 
@@ -15,7 +16,7 @@ const fmt = (d: string) =>
       {
         events.map((e, i) => (
           <article class="ev" data-reveal style={`--d:${i * 60}ms`}>
-            <div class="ev-dot" aria-hidden="true">🪔</div>
+            <div class="ev-dot" aria-hidden="true"><Icon name="lamp" size={24} /></div>
             <div class="card ev-card" data-tilt="5">
               <p class="ev-when">{e.date ? fmt(e.date) : e.season}</p>
               <h2>{e.title}</h2>
@@ -38,8 +39,8 @@ const fmt = (d: string) =>
   .timeline { position: relative; max-width: 820px; padding-left: 56px; margin-bottom: 32px; }
   .timeline::before { content: ''; position: absolute; left: 21px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--gold), var(--saffron)); }
   .ev { position: relative; margin-bottom: 24px; }
-  .ev-dot { position: absolute; left: -56px; top: 18px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--gold); border-radius: 50%; font-size: 1.2rem; }
+  .ev-dot { position: absolute; left: -56px; top: 18px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--gold); border-radius: 50%; color: var(--maroon); }
   .ev-card h2 { font-size: 1.7rem; margin-bottom: .3em; }
-  .ev-when { color: var(--saffron); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; margin-bottom: 4px; }
-  .tba { display: inline-block; font-size: .82rem; background: #fbeedd; color: var(--maroon); padding: 3px 10px; border-radius: 999px; margin: 0; }
+  .ev-when { color: var(--saffron); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; margin-bottom: 4px; }
+  .tba { display: inline-block; font-size: 14px; background: #fbeedd; color: var(--maroon); padding: 3px 10px; border-radius: 999px; margin: 0; }
 </style>

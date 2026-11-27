@@ -22,6 +22,23 @@ document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el, i) => {
   io.observe(el);
 });
 
+// Fit a line of display type ([data-fit]) to the full width of its box.
+// The CSS gives a close size first, so the page reads the same with script off.
+const fitAll = () =>
+  document.querySelectorAll<HTMLElement>('[data-fit]').forEach((f) => {
+    const box = f.parentElement!;
+    const cs = getComputedStyle(box);
+    const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    f.style.display = 'inline-block';
+    f.style.fontSize = '100px';
+    const tw = f.getBoundingClientRect().width;
+    f.style.display = '';
+    if (tw) f.style.fontSize = `${Math.floor((100 * w * 100) / tw) / 100}px`;
+  });
+fitAll();
+document.fonts?.ready.then(fitAll);
+addEventListener('resize', fitAll);
+
 // 3D tilt toward the pointer (mouse/pen only).
 if (!reduceMotion) {
   document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
