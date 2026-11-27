@@ -2,7 +2,8 @@
 // The Panchangam for one year. Used by /panchangam/<year>/ and by /panchangam/ (the current year).
 import Base from '../layouts/Base.astro';
 import PageHead from './PageHead.astro';
-import { panchangYear, PANCHANG_YEARS, type PanchangDay } from '../lib/panchang';
+import { panchangYear, PANCHANG_YEARS, PLACE, type PanchangDay } from '../lib/panchang';
+import { moonPath } from '../lib/significance';
 import { temple } from '../data/temple';
 
 interface Props { year: number; isIndex?: boolean }
@@ -24,28 +25,17 @@ const label = (d: PanchangDay) => d.festivals.find((f) => f.kind === 'major') ??
 const short = (s: string) => s.split(' · ')[0];
 const longDate = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
-// Moon phase icon: the lit part of a disc for the tithi running at sunrise.
-const moon = (tithiNo: number) => {
-  const r = 7;
-  const a = ((tithiNo + 0.5) * 12 * Math.PI) / 180;
-  const rx = Math.abs(Math.cos(a)) * r;
-  if (tithiNo < 15) {
-    const sweep = Math.cos(a) > 0 ? 0 : 1;
-    return `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx.toFixed(2)} ${r} 0 0 ${sweep} 0 ${-r}Z`;
-  }
-  const sweep = Math.cos(a) < 0 ? 0 : 1;
-  return `M0 ${-r}A${r} ${r} 0 0 0 0 ${r}A${rx.toFixed(2)} ${r} 0 0 ${sweep} 0 ${-r}Z`;
-};
+const moon = moonPath;
 ---
 
-<Base title={`Panchangam ${YEAR}`} description={`${YEAR} Panchangam for Pickering, Ontario: daily tithi, nakshatra, yoga, karana, sunrise, Rahu kalam and festival dates, from ${temple.name}.`}>
-  <PageHead title={`Panchangam ${YEAR}`} subtitle={`${samvatsaras.join(' & ')} Samvatsara · the sacred calendar for every day, for Pickering`} />
+<Base title={`Panchangam ${YEAR}`} description={`${YEAR} Panchangam for ${PLACE}: daily tithi, nakshatra, yoga, karana, sunrise, Rahu kalam and festival dates, from ${temple.name}.`}>
+  <PageHead title={`Panchangam ${YEAR}`} subtitle={`${samvatsaras.join(' & ')} Samvatsara · the sacred calendar for every day, for ${PLACE}`} />
 
   <section class="section pg">
     <div class="container">
       <p class="lead intro" data-reveal>
         Every day carries its own blessing. Choose a date to see its tithi, nakshatra and the auspicious times of the day,
-        worked out for Pickering, Ontario.
+        worked out for {PLACE}, in Toronto time.
       </p>
 
       <ul class="legend" aria-label="Key">
@@ -145,8 +135,8 @@ const moon = (tithiNo: number) => {
       <div class="note" data-reveal>
         <h3>About this Panchangam</h3>
         <p>
-          It is calculated from the true positions of the Sun and Moon (Drik Ganita) with the Lahiri ayanamsa, for Pickering, Ontario,
-          and all times are Eastern Time. The day runs from sunrise to sunrise; the tithi, nakshatra, yoga and karana shown are those at
+          It is calculated from the true positions of the Sun and Moon (Drik Ganita) with the Lahiri ayanamsa, for {PLACE},
+          and all times are Toronto time (Eastern Time). The day runs from sunrise to sunrise; the tithi, nakshatra, yoga and karana shown are those at
           sunrise, with the time each one ends. Lunar months follow the amanta reckoning.
         </p>
         <p>
@@ -162,6 +152,8 @@ const moon = (tithiNo: number) => {
 </Base>
 
 <script>
+  import { todaySpecial } from '../lib/significance';
+
   type Span = { name: string; until: string; next: string };
   type Day = {
     date: string; weekday: number; vara: string; samvatsara: string; masa: string; paksha: string; tithiNo: number;
@@ -201,11 +193,13 @@ const moon = (tithiNo: number) => {
     const fest = d.festivals
       .map((f) => `<li class="${f.kind}">${esc(f.name)}${f.kind === 'friday' ? ' · opens 7:00 AM' : ''}</li>`)
       .join('');
+    const why = todaySpecial(d as any);
     detail.innerHTML = `
       <p class="d-vara">${esc(d.vara)} · ${esc(d.samvatsara)} Samvatsara</p>
       <h2 class="d-date">${fmtLong(d.date)}</h2>
       <p class="d-masa">${esc(d.masa)} masa · ${esc(d.paksha)} paksha</p>
       ${fest ? `<ul class="d-fest">${fest}</ul>` : ''}
+      <div class="d-why"><b>${esc(why.title)}</b><span>${esc(why.text)}</span></div>
       <div class="sun">
         <div><small>Sunrise</small><b>${d.sunrise}</b></div>
         <div><small>Sunset</small><b>${d.sunset}</b></div>
@@ -310,6 +304,9 @@ const moon = (tithiNo: number) => {
   .detail :global(.d-fest) { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
   .detail :global(.d-fest li) { padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; background: rgba(255, 255, 255, .1); border: 1px solid rgba(242, 179, 61, .4); }
   .detail :global(.d-fest li.major) { background: var(--lamp); color: var(--ground); border-color: var(--lamp); }
+  .detail :global(.d-why) { margin: 0 0 16px; padding: 12px 14px; border-radius: 16px; background: rgba(242, 179, 61, .14); box-shadow: inset 0 0 0 1px rgba(242, 179, 61, .4); }
+  .detail :global(.d-why b) { display: block; font-family: var(--display); font-weight: 400; font-size: 1.2rem; color: var(--lamp); }
+  .detail :global(.d-why span) { font-size: 15px; color: var(--tint); }
   .detail :global(.sun) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
   .detail :global(.sun div) { background: rgba(0, 0, 0, .2); border-radius: 14px; padding: 10px 12px; }
   .detail :global(.sun small) { display: block; color: var(--tint); font-size: 13px; }
