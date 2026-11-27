@@ -9,10 +9,6 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^5.0.0",
-    "three": "^0.187.0"
-  },
-  "devDependencies": {
-    "@types/three": "^0.187.0"
+    "astro": "^5.0.0"
   }
 }

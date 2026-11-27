@@ -12,7 +12,7 @@ const thumbs = await Promise.all(
   })),
 );
 // Repeat photos so the ring always has enough panels to look full.
-const MIN = 10;
+const MIN = 8;
 const ring = thumbs.length
   ? Array.from({ length: Math.max(MIN, thumbs.length) }, (_, i) => ({ ...thumbs[i % thumbs.length], idx: i % thumbs.length }))
   : [];
@@ -21,11 +21,11 @@ const ring = thumbs.length
 {
   ring.length > 0 && (
     <section class="darshan" id="darshan">
-      <div class="container center" data-reveal>
-        <p class="eyebrow">Darshan</p>
-        <h2>Divine Darshan</h2>
-        <div class="divider" />
-        <p class="lead">Drag or swipe to turn. Tap a photo to see it full screen.</p>
+      <div class="scallop" aria-hidden="true" />
+      <div class="ghost" aria-hidden="true">Darshan</div>
+      <div class="d-head" data-reveal>
+        <div><p class="eyebrow">Gallery</p><h2 class="foil">Divine darshan</h2></div>
+        <p class="aside">Alankarams of Sri Mahalakshmi at the temple. Drag or swipe to turn; tap a photo to see it full screen.</p>
       </div>
       <div class="stage" data-ring-stage>
         <div class="ring" style={`--n:${ring.length}`}>
@@ -38,6 +38,7 @@ const ring = thumbs.length
         </div>
         <div class="floor" aria-hidden="true" />
       </div>
+      <p class="hint" aria-hidden="true">Drag to turn</p>
 
       <dialog class="lightbox" data-lightbox>
         <button class="lb-close" aria-label="Close">×</button>
@@ -130,60 +131,65 @@ const ring = thumbs.length
 
 <style>
   .darshan {
-    padding: clamp(56px, 8vw, 96px) 0 clamp(40px, 6vw, 72px); overflow: hidden; color: #fff;
+    position: relative; padding: clamp(56px, 7vw, 120px) 0 clamp(40px, 6vw, 80px); overflow: hidden; color: var(--cream);
     background:
-      radial-gradient(ellipse at 50% 75%, rgba(232, 137, 29, .35), transparent 60%),
-      linear-gradient(180deg, #2a0707, #4a0f0f 60%, #2a0707);
+      radial-gradient(ellipse 50% 60% at 50% 55%, rgba(242, 179, 61, .3), transparent 65%),
+      linear-gradient(180deg, #2e0808, #4a0f0f);
   }
-  .darshan h2 { color: #fff; }
-  .darshan .lead { color: #f2dcc7; }
+  .scallop { position: absolute; left: 0; right: 0; top: -1px; height: 20px; background: radial-gradient(circle at 18px 0, var(--cream) 17px, transparent 18px) repeat-x; background-size: 36px 20px; z-index: 3; }
+  .ghost { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; font-family: var(--display); font-size: 22vw; line-height: .8; color: transparent; -webkit-text-stroke: 1.5px rgba(242, 179, 61, .38); white-space: nowrap; pointer-events: none; user-select: none; }
+  .d-head { position: relative; max-width: 1760px; margin: 0 auto clamp(18px, 2vw, 32px); padding-inline: var(--pad); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; }
+  .d-head .eyebrow { color: var(--lamp); margin-bottom: 10px; }
+  .d-head h2 { font-size: clamp(2.5rem, 5.4vw, 6rem); line-height: 1; margin: 0; }
+  .d-head .aside { max-width: 44ch; font-size: clamp(17px, 1.2vw, 20px); margin: 0; }
   .stage {
-    --w: 230px; --h: 310px;
-    position: relative; height: calc(var(--h) + 150px); margin-top: 18px;
-    perspective: 1400px; perspective-origin: 50% 30%;
+    --w: clamp(160px, 17vw, 320px); --h: calc(var(--w) * 1.38);
+    position: relative; height: calc(var(--h) + 130px); margin-top: 18px;
+    perspective: 1500px; perspective-origin: 50% 30%;
     touch-action: pan-y; cursor: grab; user-select: none;
   }
   .stage:active { cursor: grabbing; }
   .ring {
     position: absolute; left: 50%; top: 30px; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2);
     transform-style: preserve-3d;
-    transform: translateZ(calc(var(--r, 400px) * -1)) rotateX(-6deg) rotateY(var(--angle, 0deg));
+    transform: translateZ(calc(var(--r, 400px) * -1)) rotateX(-5deg) rotateY(var(--angle, 0deg));
   }
   .panel {
-    position: absolute; inset: 0; padding: 0; border: 0; cursor: pointer; background: #3a0b0b;
-    border-radius: 120px 120px 14px 14px; overflow: hidden;
+    position: absolute; inset: 0; padding: 0; cursor: pointer; background: #2e0808;
+    border-radius: 999px 999px 20px 20px; overflow: hidden; border: 4px solid var(--lamp);
     transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--r, 400px));
-    outline: 3px solid #d9a521; outline-offset: -3px;
-    box-shadow: 0 0 calc(var(--facing, 0) * 40px) rgba(255, 196, 92, calc(var(--facing, 0) * .6));
+    box-shadow: 0 26px 50px rgba(0, 0, 0, .55), 0 0 calc(var(--facing, 0) * 40px) rgba(242, 179, 61, calc(var(--facing, 0) * .6));
     filter: brightness(calc(.45 + var(--facing, 0) * .6));
     -webkit-box-reflect: below 10px linear-gradient(transparent 72%, rgba(255, 255, 255, .22));
     backface-visibility: hidden;
   }
   .panel img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; pointer-events: none; }
-  .panel:focus-visible { outline: 4px solid #fff; }
+  .panel:focus-visible { outline: 4px solid var(--cream); }
   .cap {
-    position: absolute; inset: auto 0 0; padding: 26px 10px 10px; font-family: var(--serif); font-size: 1.15rem; font-weight: 700;
-    background: linear-gradient(transparent, rgba(42, 7, 7, .9)); color: var(--gold-soft);
+    position: absolute; inset: auto 0 0; padding: 26px 10px 12px; font-family: var(--display); font-size: 1.1rem;
+    background: linear-gradient(transparent, rgba(46, 8, 8, .9)); color: var(--tint);
     opacity: var(--facing, 0);
   }
   .floor {
     position: absolute; left: 50%; bottom: 10px; width: min(900px, 120%); height: 120px; translate: -50% 0;
-    background: radial-gradient(ellipse at center, rgba(242, 213, 138, .35), transparent 65%);
+    background: radial-gradient(ellipse at center, rgba(242, 179, 61, .35), transparent 65%);
     filter: blur(6px); pointer-events: none;
   }
+  .hint { position: relative; text-align: center; font-weight: 600; color: var(--lamp); margin: 8px 0 0; font-size: 15px; letter-spacing: .06em; }
 
   .lightbox { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
   .lightbox[open] { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
   .lightbox::backdrop { background: rgba(20, 4, 4, .92); backdrop-filter: blur(4px); }
   .lightbox figure { margin: 0; display: grid; justify-items: center; gap: 12px; }
-  .lightbox img { max-width: min(92vw, 1100px); max-height: 82vh; object-fit: contain; border-radius: 12px; border: 3px solid #d9a521; box-shadow: 0 0 60px rgba(255, 190, 80, .35); }
-  .lightbox figcaption { color: var(--gold-soft); font-family: var(--serif); font-size: 1.4rem; }
-  .lb-close, .lb-nav { background: rgba(255, 255, 255, .1); color: #fff; border: 1px solid rgba(255, 255, 255, .3); border-radius: 50%; width: 48px; height: 48px; font-size: 1.8rem; line-height: 1; cursor: pointer; margin: 12px; }
+  .lightbox img { max-width: min(92vw, 1100px); max-height: 82vh; object-fit: contain; border-radius: 12px; border: 3px solid var(--lamp); box-shadow: 0 0 60px rgba(242, 179, 61, .35); }
+  .lightbox figcaption { color: var(--tint); font-family: var(--display); font-size: 1.4rem; }
+  .lb-close, .lb-nav { background: rgba(255, 255, 255, .1); color: var(--cream); border: 1px solid rgba(255, 255, 255, .3); border-radius: 50%; width: 48px; height: 48px; font-size: 1.8rem; line-height: 1; cursor: pointer; margin: 12px; }
   .lb-close { position: fixed; top: 12px; right: 12px; }
   .lb-nav:hover, .lb-close:hover { background: rgba(255, 255, 255, .22); }
 
-  @media (max-width: 600px) {
-    .stage { --w: 160px; --h: 220px; perspective: 900px; }
+  @media (max-width: 640px) {
+    .stage { perspective: 900px; }
+    .ghost { font-size: 30vw; }
     .lightbox[open] { grid-template-columns: 1fr; }
     .lb-nav { position: fixed; bottom: 16px; }
     .lb-nav.prev { left: 16px; } .lb-nav.next { right: 16px; }

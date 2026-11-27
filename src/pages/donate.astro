@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import PageHead from '../components/PageHead.astro';
 import { temple, donation, fullAddress } from '../data/temple';
 ---
@@ -15,7 +16,7 @@ import { temple, donation, fullAddress } from '../data/temple';
       </div>
       <div class="grid grid-3">
         <article class="card" data-reveal data-tilt="8">
-          <div class="icon pop">🛕</div>
+          <div class="icon pop"><Icon name="temple" size={32} /></div>
           <h3 class="pop">In Person</h3>
           <p>Make your offering at the temple during opening hours.</p>
           <p class="small">{fullAddress}</p>
@@ -23,7 +24,7 @@ import { temple, donation, fullAddress } from '../data/temple';
         {
           donation.etransferEmail ? (
             <article class="card" data-reveal data-tilt="8">
-              <div class="icon pop">💳</div>
+              <div class="icon pop"><Icon name="card" size={32} /></div>
               <h3 class="pop">Interac e-Transfer</h3>
               <p>Send an e-Transfer to:</p>
               <p><strong>{donation.etransferEmail}</strong></p>
@@ -31,7 +32,7 @@ import { temple, donation, fullAddress } from '../data/temple';
             </article>
           ) : (
             <article class="card" data-reveal data-tilt="8">
-              <div class="icon pop">💳</div>
+              <div class="icon pop"><Icon name="card" size={32} /></div>
               <h3 class="pop">e-Transfer & Other Options</h3>
               <p>Contact the temple for e-Transfer details and other ways to give.</p>
               <a class="btn btn-outline" href={`mailto:${temple.email}?subject=${encodeURIComponent('Donation enquiry')}`}>Email the temple</a>
@@ -39,7 +40,7 @@ import { temple, donation, fullAddress } from '../data/temple';
           )
         }
         <article class="card" data-reveal data-tilt="8">
-          <div class="icon pop">🌼</div>
+          <div class="icon pop"><Icon name="sun" size={32} /></div>
           <h3 class="pop">Sponsor a Seva</h3>
           <p>Sponsor a pooja, festival, alankaram or prasadam in your family’s name.</p>
           <a class="btn btn-primary" href={`${temple.whatsapp}?text=${encodeURIComponent('Namaste, I would like to sponsor a seva at the temple.')}`} target="_blank" rel="noopener">Ask on WhatsApp</a>

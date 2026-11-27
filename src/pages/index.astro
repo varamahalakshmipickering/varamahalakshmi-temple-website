@@ -1,221 +1,648 @@
 ---
+// Home page, design round 4 (Kumkum and Gold), approved 26-Nov-2026.
+// Every fact comes from src/data/temple.ts; the hours views come from src/lib/hours.ts.
 import Base from '../layouts/Base.astro';
-import HoursTable from '../components/HoursTable.astro';
 import Shrine from '../components/Shrine.astro';
 import Toranam from '../components/Toranam.astro';
 import DarshanRing from '../components/DarshanRing.astro';
+import Icon from '../components/Icon.astro';
 import { Image } from 'astro:assets';
-import { deityImages, mainDeity } from '../data/gallery';
-import { temple, services, events, announcement, fullAddress, mapsLink, mapsEmbed } from '../data/temple';
+import { deityImages } from '../data/gallery';
+import { ashtaLakshmi } from '../data/ashta';
+import { temple, services, events, announcement, donation, hoursNote, fmtTime, mapsLink, mapsEmbed, fullAddress } from '../data/temple';
+import { DAYS, WEEK, sittings, slotText, slotsOf, tagFor, weekly, openEveryDay, earlyDays } from '../lib/hours';
+import { serviceIcon } from '../lib/icons';
+
+const tel = `tel:${temple.phoneE164}`;
+const askPooja = `${temple.whatsapp}?text=${encodeURIComponent('Namaste, I would like to book a pooja / seva at the temple.')}`;
+const askSeva = `${temple.whatsapp}?text=${encodeURIComponent('Namaste, I would like to sponsor a seva at the temple.')}`;
+
+// The temple's name across the hero: "Sri" / "Varamahalakshmi" / "Temple".
+const words = temple.name.split(' ');
+const nameFirst = words[0];
+const nameLast = words.length > 2 ? words[words.length - 1] : '';
+const nameMid = words.slice(1, words.length > 2 ? -1 : undefined).join(' ');
+
+// Hero tiles.
+const firstWeekly = weekly[0];
+const weeklyOpens = firstWeekly ? slotsOf(firstWeekly.day)[0] : undefined;
+const streetParts = temple.address.street.split(/,\s*/);
+
+// This week.
+const early = earlyDays();
+const weekAside = [openEveryDay ? 'Open every day.' : '', early ?? ''].filter(Boolean).join(' ');
+const week = WEEK.map((d) => ({ day: d, ...sittings(d), slots: slotsOf(d), tag: tagFor(d) }));
+
+// Festivals.
+const fmtDate = (d: string) => new Date(d + 'T12:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const isWeekly = (season: string) => /^Every /.test(season);
+
+// Photos (sorted by file name in gallery.ts).
+const pick = (i: number) => deityImages[i % Math.max(deityImages.length, 1)];
+const ritualPhoto = deityImages.find((d) => /pooja/i.test(d.file)) ?? pick(1);
+const visitPhotos = deityImages.length ? [pick(1), pick(3), pick(7)] : [];
+
+// Poojas: the first service is the large photo cell, the rest take an uneven grid.
+const spans = [4, 3, 3, 4];
+
+// Ways to give. e-Transfer only when the temple has given its address.
+const give = [
+  { title: 'In person', text: 'Make your offering at the temple during opening hours.', small: fullAddress },
+  ...(donation.etransferEmail ? [{ title: 'Interac e-Transfer', text: 'Send an e-Transfer from your bank’s app to:', email: donation.etransferEmail, small: 'Add your name and purpose (e.g. “Friday seva”) in the message.' }] : []),
+  { title: 'Sponsor a seva', text: 'Sponsor a pooja, festival, alankaram or prasadam in your family’s name.', cta: true },
+];
+const countWord = ['One', 'Two', 'Three', 'Four'][give.length - 1] ?? String(give.length);
+
+// Drawn mandala behind the shrine.
+const halo = (n: number, r1: number, r2: number, w: number) =>
+  Array.from({ length: n }, (_, i) => ({
+    d: `M0 ${-r1} C ${w} ${-(r1 + (r2 - r1) * 0.35)} ${w} ${-(r1 + (r2 - r1) * 0.75)} 0 ${-r2} C ${-w} ${-(r1 + (r2 - r1) * 0.75)} ${-w} ${-(r1 + (r2 - r1) * 0.35)} 0 ${-r1} Z`,
+    rot: (360 / n) * i,
+  }));
+const haloDots = Array.from({ length: 48 }, (_, k) => [Math.cos((k / 48) * Math.PI * 2) * 486, Math.sin((k / 48) * Math.PI * 2) * 486].map((v) => v.toFixed(1)));
+
+// Rising sparks: fixed positions so the build is the same every time.
+const sparks = Array.from({ length: 26 }, (_, j) => {
+  const r = (n: number) => ((Math.sin(j * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+  return `left:${(r(1) * 100).toFixed(1)}%;animation-duration:${(7 + r(2) * 9).toFixed(1)}s;animation-delay:${(-r(3) * 14).toFixed(1)}s;width:${(3 + r(4) * 4).toFixed(1)}px;height:${(3 + r(4) * 4).toFixed(1)}px`;
+});
 ---
 
 <Base>
-  {
-    announcement.text && (
-      <div class="announce">
-        <div class="container">
-          <span>🪔 {announcement.text}</span>
-          {announcement.link && <a href={announcement.link}>{announcement.linkLabel} →</a>}
+  <div class="home">
+    {
+      announcement.text && (
+        <div class="announce">
+          <Icon name="lamp" size={22} />
+          <span>{announcement.text}</span>
+          {announcement.link && <a href={announcement.link}>{announcement.linkLabel}</a>}
         </div>
-      </div>
-    )
-  }
+      )
+    }
 
-  <section class="hero">
-    <Toranam />
-    <div class="hero-mandala" aria-hidden="true"></div>
-    <div class="container hero-inner">
-      <div class="hero-copy">
-        <p class="hero-deva">{temple.invocation}</p>
-        <h1>{temple.name}</h1>
-        <p class="hero-sub">
-          {temple.altNames[1]} · Pickering, Ontario
-        </p>
-        <p class="hero-text">
-          Welcome to the home of Sri Mahalakshmi in the Durham Region. Come for darshan, daily rituals, special poojas and prasadam.
-        </p>
-        <div class="btn-row">
-          <a class="btn btn-gold" href="/timings/">Temple Timings</a>
-          <a class="btn btn-ghost" href={mapsLink} target="_blank" rel="noopener">Get Directions</a>
-        </div>
+    <section class="hero" id="top">
+      <div class="halo" aria-hidden="true">
+        <svg viewBox="-500 -500 1000 1000">
+          <g class="cw">{halo(16, 150, 250, 34).map((p) => <path d={p.d} transform={`rotate(${p.rot})`} />)}</g>
+          <g class="ccw">
+            {halo(24, 255, 350, 26).map((p) => <path d={p.d} transform={`rotate(${p.rot})`} />)}
+            {haloDots.map(([x, y]) => <circle cx={x} cy={y} r="3" class="dot" />)}
+          </g>
+          <g class="cw">{halo(36, 356, 470, 22).map((p) => <path d={p.d} transform={`rotate(${p.rot})`} />)}</g>
+          {[148, 252, 353, 474].map((r) => <circle r={r} class="dash" />)}
+        </svg>
       </div>
-      <Shrine />
-    </div>
-    <a href="#welcome" class="scroll-cue" aria-label="Scroll down"><span></span></a>
-  </section>
-
-  <section class="section" id="welcome">
-    <div class="container grid grid-2 welcome">
-      <div data-reveal>
-        <p class="eyebrow">Welcome</p>
-        <h2>The goddess of prosperity, grace and abundance</h2>
-        <p class="lead">
-          {temple.name}, also known as {temple.altNames.join(' and ')}, is a place of worship for devotees of Sri Mahalakshmi in Pickering and across the Greater Toronto Area.
-        </p>
-        <p>
-          Daily rituals, nitya seva and special poojas are held throughout the week, and prasadam is shared with devotees. All are welcome.
-        </p>
-        <a class="btn btn-primary" href="/about/">About the Temple</a>
-      </div>
-      {
-        (deityImages[1] ?? mainDeity) && (
-          <div class="photo-frame" data-reveal data-tilt="7">
-            <Image src={(deityImages[1] ?? mainDeity).src} alt={(deityImages[1] ?? mainDeity).caption} widths={[480, 720, 1000]} sizes="(max-width: 700px) 92vw, 540px" />
+      <div class="sparks" aria-hidden="true">{sparks.map((s) => <i style={s} />)}</div>
+      <Toranam />
+      <div class="wrap hero-in">
+        <div class="say">
+          <p class="inv" lang="sa">{temple.invocation}</p>
+          <h2>Welcome to the home of Sri Mahalakshmi in the Durham Region.</h2>
+          <p class="lead">Come for darshan, daily rituals, special poojas and prasadam.</p>
+          <div class="row">
+            <a class="btn btn-gold" href="#week">This week's timings</a>
+            <a class="btn btn-ghost" href={temple.whatsapp} target="_blank" rel="noopener">WhatsApp the temple</a>
           </div>
-        )
-      }
-    </div>
-  </section>
-
-  <DarshanRing />
-
-  <section class="section">
-    <div class="container grid grid-2 align-start">
-      <div data-reveal>
-        <HoursTable />
-      </div>
-      <div data-reveal>
-        <p class="eyebrow">Seva & Worship</p>
-        <h2>Services at the Temple</h2>
-        <div class="svc-list">
+        </div>
+        <div class="shrine-slot"><Shrine /></div>
+        <div class="live">
+          <div class="tile glass" data-status aria-live="polite">
+            <svg class="lamp" viewBox="0 0 48 48" aria-hidden="true">
+              <g class="flame"><path d="M24 3c5 6 7 10 7 14a7 7 0 0 1-14 0c0-4 2-8 7-14z" fill="#F2B33D" /><path d="M24 10c2.4 3 3.4 5 3.4 7a3.4 3.4 0 0 1-6.8 0c0-2 1-4 3.4-7z" fill="#FDF3DC" /></g>
+              <path d="M5 29h38c-1 9-8 13-19 13S6 38 5 29z" fill="#F2B33D" /><path d="M43 29l4-3" stroke="#F2B33D" stroke-width="2.5" stroke-linecap="round" fill="none" />
+            </svg>
+            <div>
+              <p class="k" data-k>Temple hours</p>
+              <p class="v" data-v>{openEveryDay ? 'Open every day' : 'Open most days'}</p>
+              <p class="s" data-s><a href="#week">See each day's hours below</a></p>
+            </div>
+          </div>
           {
-            services.map((s) => (
-              <div class="svc" data-tilt="6">
-                <span class="svc-icon">{s.icon}</span>
+            firstWeekly && (
+              <a class="tile glass" href="#festivals">
                 <div>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
+                  <p class="k" data-weekly-k data-weekly-day={firstWeekly.day}>{firstWeekly.event.season}</p>
+                  <p class="v">{firstWeekly.event.title}</p>
+                  {weeklyOpens && <p class="s">The temple opens at {fmtTime(weeklyOpens[0])}</p>}
                 </div>
+              </a>
+            )
+          }
+          <a class="tile glass" href={mapsLink} target="_blank" rel="noopener">
+            <div>
+              <p class="k">Find us</p>
+              <p class="v">{temple.address.street}</p>
+              <p class="s">{temple.address.city}, {temple.address.region} {temple.address.postalCode}</p>
+            </div>
+            <span class="go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+          </a>
+        </div>
+        <h1 class="name">
+          <span class="t"><span>{nameFirst}</span><small>{temple.address.city}, Ontario</small></span>
+          <span class="fit foil" data-fit>{nameMid}</span>
+          {nameLast && <span class="t"><small>{temple.tagline}</small><span>{nameLast}</span></span>}
+        </h1>
+      </div>
+      <div class="ticker" aria-hidden="true">
+        <div>
+          {[0, 1, 2, 3].map(() => events.map((e) => (
+            <>
+              <span>{e.title}<em>{e.season}</em></span>
+              <span class="sep" />
+            </>
+          )))}
+        </div>
+      </div>
+    </section>
+
+    <section class="light" id="week">
+      <div class="scallop" style="--c:#F2B33D" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <div><p class="eyebrow">Temple timings</p><h2 class="h2">This week at the temple</h2></div>
+          <p class="aside"><span data-today></span>{weekAside}</p>
+        </div>
+        <div class="arches" data-reveal>
+          {
+            week.map((d) => (
+              <div class="arch" data-day={d.day}>
+                <span class="d">{DAYS[d.day].slice(0, 3)}</span>
+                <span class="n" data-date></span>
+                <span class="slot"><small>Morning</small>{d.morning ? slotText(d.morning) : 'Closed'}</span>
+                <span class={d.evening ? 'slot' : 'slot off'}><small>Evening</small>{d.evening ? slotText(d.evening) : 'Closed'}</span>
+                <span class="tag" data-tag hidden={!d.tag}>{d.tag}</span>
               </div>
             ))
           }
         </div>
-        <a class="btn btn-outline" href="/timings/">All services →</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section festivals">
-    <div class="container">
-      <div class="center" data-reveal>
-        <p class="eyebrow">Utsavams</p>
-        <h2>Festivals & Celebrations</h2>
-        <div class="divider"></div>
-      </div>
-      <div class="grid grid-3">
-        {
-          events.slice(0, 3).map((e) => (
-            <article class="card fest" data-reveal data-tilt="8">
-              <p class="fest-when pop">{e.date ? new Date(e.date + 'T12:00').toDateString() : e.season}</p>
-              <h3 class="pop">{e.title}</h3>
-              <p>{e.text}</p>
-            </article>
-          ))
-        }
-      </div>
-      <p class="center" style="margin-top:28px"><a class="btn btn-gold" href="/events/">All festivals →</a></p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container grid grid-2 align-start">
-      <div data-reveal>
-        <p class="eyebrow">Visit Us</p>
-        <h2>Find the Temple</h2>
-        <p class="lead">{fullAddress}</p>
-        <ul class="list-plain">
-          <li>📞 <a href={`tel:${temple.phoneE164}`}>{temple.phone}</a></li>
-          <li>💬 <a href={temple.whatsapp} target="_blank" rel="noopener">WhatsApp the temple</a></li>
-          <li>✉️ <a href={`mailto:${temple.email}`}>{temple.email}</a></li>
-        </ul>
-        <div class="btn-row" style="margin-top:18px">
-          <a class="btn btn-primary" href={mapsLink} target="_blank" rel="noopener">Get Directions</a>
-          <a class="btn btn-outline" href="/contact/">Contact</a>
+        <div class="rows">
+          {
+            week.map((d) => (
+              <div class="rowd" data-day={d.day}>
+                <span class="d">{DAYS[d.day]}<small data-date></small></span>
+                <span class="h">
+                  {d.slots.length ? d.slots.map((s, i) => <>{i > 0 && <br />}{slotText(s)}</>) : 'Closed'}
+                  <small data-tag hidden={!d.tag}>{d.tag}</small>
+                </span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="caveat" data-reveal>
+          <span>{hoursNote}</span>
+          <span class="row">
+            <a class="btn btn-maroon" href={tel}><Icon name="phone" size={20} />Call {temple.phone}</a>
+            <a class="btn btn-outline" href={temple.whatsapp} target="_blank" rel="noopener"><Icon name="chat" size={20} />WhatsApp</a>
+          </span>
         </div>
       </div>
-      <div data-reveal>
-        <iframe class="map" src={mapsEmbed} title={`Map to ${temple.name}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="donate-band">
-    <div class="container center" data-reveal>
-      <p class="eyebrow">Support the Temple</p>
-      <h2>Become a part of Amma’s seva</h2>
-      <p class="lead">Your offerings sustain daily worship, festivals, prasadam and the care of the temple.</p>
-      <div class="btn-row" style="justify-content:center">
-        <a class="btn btn-gold" href="/donate/">Donate</a>
-        <a class="btn btn-ghost" href="/timings/#seva">Sponsor a Seva</a>
+    <section class="dark" id="festivals">
+      <div class="scallop" style="--c:#FDF3DC" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <div><p class="eyebrow">Through the year</p><h2 class="h2 foil">Festivals &amp; special days</h2></div>
+          <p class="aside">For exact dates and timings, contact the temple on WhatsApp.</p>
+        </div>
+        <div class="fest" data-reveal>
+          {
+            events.map((e, i) => (
+              <a class={i === 0 ? 'first' : undefined} href={temple.whatsapp} target="_blank" rel="noopener">
+                <h3>{e.title}</h3>
+                <p>{e.text}</p>
+                <span class="when">
+                  {e.season}
+                  {e.date ? <small>{fmtDate(e.date)}</small> : !isWeekly(e.season) && <small>Date to be announced</small>}
+                </span>
+              </a>
+            ))
+          }
+        </div>
+        <p class="more"><a class="btn btn-ghost" href="/events/">All festivals</a></p>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="light" id="poojas">
+      <div class="scallop" style="--c:#7A1F1F" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <div><p class="eyebrow">Worship &amp; seva</p><h2 class="h2">Poojas and sevas</h2></div>
+          <p class="aside">Daily worship to Sri Mahalakshmi, and poojas arranged for your family's occasions.</p>
+        </div>
+        <div class="bento">
+          {
+            services.map((s, i) =>
+              i === 0 ? (
+                <article class="cell c-a" data-reveal>
+                  {ritualPhoto && <Image src={ritualPhoto.src} alt={ritualPhoto.caption} widths={[480, 800, 1100]} sizes="(max-width: 1079px) 92vw, 40vw" />}
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </article>
+              ) : (
+                <article class="cell" style={`--span:${spans[(i - 1) % spans.length]}`} data-reveal>
+                  <span class="ico"><Icon name={serviceIcon(s.title)} size={32} /></span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </article>
+              ),
+            )
+          }
+          <article class="cell c-f" data-reveal>
+            <h3>Arrange a pooja for your family</h3>
+            <div class="row">
+              <a class="btn btn-gold" href={askPooja} target="_blank" rel="noopener">WhatsApp the temple</a>
+              <a class="btn btn-ghost" href={tel}>Call {temple.phone}</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <DarshanRing />
+
+    <section class="light" id="visit">
+      <div class="scallop" style="--c:#4a0f0f" aria-hidden="true"></div>
+      <div class="wrap visit">
+        <div data-reveal>
+          <p class="eyebrow">Visit the temple</p>
+          <h2 class="addr">{streetParts.map((p) => <span>{p},</span>)}<span>{temple.address.city}</span></h2>
+          <div class="contact">
+            <a href={tel}><span class="k">Phone</span><span class="v">{temple.phone}</span></a>
+            <a href={temple.whatsapp} target="_blank" rel="noopener"><span class="k">WhatsApp</span><span class="v">Message the temple</span></a>
+            <a href={`mailto:${temple.email}`} class="wide"><span class="k">Email</span><span class="v">{temple.email}</span></a>
+          </div>
+          <p class="about">{temple.name}, also known as {temple.altNames.join(' and ')}, is located at {fullAddress}.</p>
+          {
+            visitPhotos.length > 0 && (
+              <div class="photos">
+                {visitPhotos.map((p) => <Image src={p.src} alt={p.caption} widths={[240, 400]} sizes="(max-width: 640px) 30vw, 220px" />)}
+              </div>
+            )
+          }
+        </div>
+        <div class="mapbox" data-reveal>
+          <iframe title={`Map to ${temple.name}`} loading="lazy" src={mapsEmbed} referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="pin"><span>{fullAddress}</span><a class="btn btn-gold" href={mapsLink} target="_blank" rel="noopener">Directions</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark" id="ashta">
+      <div class="scallop" style="--c:#FDF3DC" aria-hidden="true"></div>
+      <div class="wrap ashta">
+        <div class="lotus" data-reveal>
+          <svg viewBox="-320 -320 640 640" role="group" aria-label="Eight petals, one for each form of Lakshmi">
+            <defs>
+              <linearGradient id="pg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B97A12" /><stop offset=".5" stop-color="#F2B33D" /><stop offset="1" stop-color="#FFEDB8" /></linearGradient>
+            </defs>
+            {Array.from({ length: 8 }, (_, b) => <path class="back" d="M0 -120 C 70 -190 60 -270 0 -312 C -60 -270 -70 -190 0 -120 Z" transform={`rotate(${b * 45 + 22.5})`} />)}
+            {
+              ashtaLakshmi.map(([n, m], i) => (
+                <g class={i === 0 ? 'petal on' : 'petal'} data-i={i} tabindex="0" role="button" aria-label={`${n}: ${m}`}>
+                  <g transform={`rotate(${i * 45})`}>
+                    <path d="M0 -92 C 86 -150 78 -238 0 -296 C -78 -238 -86 -150 0 -92 Z" />
+                    <text x="0" y="-196" transform={`rotate(${-i * 45} 0 -196)`}>{i + 1}</text>
+                  </g>
+                </g>
+              ))
+            }
+            <circle r="84" class="core" />
+            <text class="sri" x="0" y="2" lang="sa">श्री</text>
+          </svg>
+        </div>
+        <div data-reveal>
+          <p class="eyebrow">Ashta Lakshmi · the eight forms</p>
+          <p class="ash-n" data-ash-n>1 of 8</p>
+          <h2 class="ash-name foil" data-ash-name>{ashtaLakshmi[0][0]}</h2>
+          <p class="ash-mean" data-ash-mean>{ashtaLakshmi[0][1]}</p>
+          <div class="chips">
+            {ashtaLakshmi.map(([n, m], i) => <button type="button" class={i === 0 ? 'on' : undefined} data-i={i} data-mean={m} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="light" id="give">
+      <div class="scallop" style="--c:#7A1F1F" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <div><p class="eyebrow">Support the temple</p><h2 class="h2">{countWord} ways to give</h2></div>
+          <p class="aside">{donation.note}</p>
+        </div>
+        <div class="give" style={`--n:${give.length}`}>
+          {
+            give.map((g, i) => (
+              <article class="cell" data-reveal>
+                <span class="num">{i + 1}</span>
+                <h3>{g.title}</h3>
+                <p>{g.text}</p>
+                {'email' in g && g.email && <p class="email">{g.email}</p>}
+                {g.small && <p class="small">{g.small}</p>}
+                {'cta' in g && <a class="btn btn-maroon" href={askSeva} target="_blank" rel="noopener">WhatsApp the temple</a>}
+              </article>
+            ))
+          }
+        </div>
+        <p class="more"><a class="btn btn-outline" href="/donate/">More about giving</a></p>
+      </div>
+    </section>
+
+    <nav class="bar" aria-label="Quick actions">
+      <a href={tel}><Icon name="phone" size={22} />Call</a>
+      <a href={temple.whatsapp} target="_blank" rel="noopener"><Icon name="chat" size={22} />WhatsApp</a>
+      <a class="main" href={mapsLink} target="_blank" rel="noopener"><Icon name="pin" size={22} />Directions</a>
+    </nav>
+  </div>
 </Base>
 
 <script>
-  import { mountLotus } from '../scripts/lotus';
-  const el = document.getElementById('lotus');
-  const canWebGL = (() => {
-    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
-  })();
-  if (el && canWebGL) mountLotus(el, { pedestal: !!document.querySelector('.shrine') });
+  import { temple } from '../data/temple';
+  import { DAYS, MONTHS, templeNow, status } from '../lib/hours';
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
+  const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+
+  // The lamp and the week, on the temple's clock (America/Toronto), never the visitor's.
+  const now = templeNow(temple.timeZone);
+  const st = status(now.dow, now.minutes);
+  const tile = $('[data-status]');
+  if (tile) {
+    tile.classList.toggle('is-closed', !st.open);
+    $('[data-k]', tile)!.textContent = st.k;
+    $('[data-v]', tile)!.textContent = st.v;
+    $('[data-s]', tile)!.textContent = st.s;
+  }
+  const wk = $('[data-weekly-k]');
+  if (wk) {
+    const day = Number(wk.dataset.weeklyDay);
+    const ahead = (day - now.dow + 7) % 7;
+    wk.textContent = ahead === 0 ? 'Today' : ahead === 1 ? 'Tomorrow' : `This ${DAYS[day]}`;
+  }
+  const today = $('[data-today]');
+  if (today) today.textContent = `Today is ${DAYS[now.dow]} ${now.date.getUTCDate()} ${MONTHS[now.date.getUTCMonth()]}. `;
+  $$('[data-day]').forEach((el) => {
+    const day = Number(el.dataset.day);
+    const d = new Date(now.date);
+    d.setUTCDate(now.date.getUTCDate() + (((day + 6) % 7) - ((now.dow + 6) % 7)));
+    const isToday = day === now.dow;
+    const date = $('[data-date]', el)!;
+    date.textContent = el.classList.contains('arch')
+      ? String(d.getUTCDate())
+      : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}${isToday ? ' · Today' : ''}`;
+    if (isToday) {
+      el.classList.add('today');
+      const tag = $('[data-tag]', el)!;
+      tag.textContent = st.v;
+      tag.hidden = false;
+    }
+  });
+
+  // Ashta Lakshmi: eight petals, the names as buttons beside them.
+  const petals = $$<SVGGElement>('.petal');
+  const chips = $$<HTMLButtonElement>('.chips button');
+  let cur = 0;
+  let timer: number | undefined;
+  const pick = (i: number, user = false) => {
+    cur = i;
+    petals.forEach((p, k) => p.classList.toggle('on', k === i));
+    chips.forEach((c, k) => { c.classList.toggle('on', k === i); c.setAttribute('aria-pressed', String(k === i)); });
+    $('[data-ash-n]')!.textContent = `${i + 1} of ${chips.length}`;
+    $('[data-ash-name]')!.textContent = chips[i].textContent;
+    $('[data-ash-mean]')!.textContent = chips[i].dataset.mean ?? '';
+    if (user) clearInterval(timer);
+  };
+  [...petals, ...chips].forEach((el) => {
+    const i = Number((el as HTMLElement).dataset.i);
+    el.addEventListener('click', () => pick(i, true));
+    el.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (el instanceof SVGElement && (k === 'Enter' || k === ' ')) { e.preventDefault(); pick(i, true); }
+    });
+  });
+  if (!reduce && chips.length) timer = window.setInterval(() => pick((cur + 1) % chips.length), 3200);
 </script>
 
 <style>
-  .hero {
-    position: relative; overflow: hidden; color: #fff;
-    min-height: min(88vh, 760px); display: flex; align-items: center;
-    background:
-      radial-gradient(ellipse at 70% 55%, rgba(232,137,29,.35), transparent 55%),
-      radial-gradient(ellipse at 15% 20%, rgba(201,151,28,.25), transparent 50%),
-      linear-gradient(160deg, #2a0707 0%, #561313 45%, #7a1f1f 100%);
+  .home :where(h1, h2, h3, p) { margin: 0; }
+  .wrap { max-width: 1760px; margin: 0 auto; padding-inline: var(--pad); }
+  .h2 { font-size: clamp(2.5rem, 5.4vw, 6rem); line-height: 1; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .announce { padding: 10px var(--pad); background: linear-gradient(90deg, #f2b33d, #f9d684, #f2b33d); color: var(--ground); font-weight: 600; font-size: 16px; line-height: 1.4; text-align: center; }
+  .announce :global(svg) { display: inline-block; vertical-align: -5px; margin-right: 6px; }
+  .announce a { margin-left: 10px; white-space: nowrap; color: var(--ground); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; color: var(--cream); background: radial-gradient(ellipse 60% 55% at 50% 42%, rgba(242, 179, 61, .42), transparent 62%), linear-gradient(165deg, #2e0808 0%, #5e1414 46%, #7a1f1f 100%); }
+  .halo { position: absolute; left: 50%; top: 44%; width: max(1500px, 118vw); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: .5; pointer-events: none; -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%); mask-image: radial-gradient(circle, #000 18%, transparent 68%); }
+  .halo svg { width: 100%; height: 100%; overflow: visible; }
+  .halo path { fill: none; stroke: #f2b33d; stroke-width: 1.4; }
+  .halo .dash { fill: none; stroke: #f2b33d; stroke-width: 1.2; stroke-dasharray: 2 9; }
+  .halo .dot { fill: #f2b33d; }
+  .halo g { transform-origin: 50% 50%; transform-box: view-box; }
+  .halo .cw { animation: spin 140s linear infinite; }
+  .halo .ccw { animation: spin 190s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sparks { position: absolute; inset: 0; pointer-events: none; }
+  .sparks i { position: absolute; bottom: -12px; border-radius: 50%; background: var(--gold-hi); box-shadow: 0 0 10px 2px rgba(242, 179, 61, .9); opacity: 0; animation: rise linear infinite; }
+  @keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 12% { opacity: .9; } 100% { transform: translateY(-92vh) translateX(40px) scale(1.1); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sparks { display: none; } }
+
+  .hero-in { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "say shrine live" "name name name"; column-gap: clamp(18px, 3vw, 64px); align-items: center; padding-top: clamp(84px, 8.2vw, 150px); }
+  .say { grid-area: say; }
+  .shrine-slot { grid-area: shrine; position: relative; z-index: 2; width: clamp(230px, 25vw, 440px); filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .45)); }
+  .live { grid-area: live; display: flex; flex-direction: column; gap: 14px; }
+  .inv { font-family: var(--display); color: var(--lamp); font-size: clamp(1.35rem, 2vw, 2.3rem); line-height: 1.3; }
+  .say h2 { font-size: clamp(1.8rem, 2.7vw, 3.2rem); line-height: 1.06; margin: .3em 0 .35em; text-wrap: balance; color: var(--cream); }
+  .say .lead { font-size: clamp(17px, 1.25vw, 21px); max-width: 34ch; color: var(--cream); }
+  .say .row { margin-top: 22px; }
+  .tile { padding: 16px 18px; display: flex; align-items: center; gap: 14px; color: var(--cream); text-decoration: none; }
+  a.tile:hover { color: var(--cream); background: rgba(255, 255, 255, .17); }
+  .tile .k { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); }
+  .tile .v { font-family: var(--display); font-size: clamp(1.35rem, 1.75vw, 2rem); line-height: 1.12; }
+  .tile .s { font-size: 15px; line-height: 1.4; }
+  .tile .s a { color: var(--cream); }
+  .tile .go { margin-left: auto; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; background: var(--lamp); color: var(--ground); display: grid; place-items: center; box-shadow: var(--clay-gold); }
+  .lamp { flex: 0 0 58px; width: 58px; height: 58px; }
+  .lamp .flame { transform-origin: 50% 80%; transform-box: fill-box; animation: flick 1.6s ease-in-out infinite; }
+  @keyframes flick { 0%, 100% { transform: scale(1) rotate(-2deg); } 35% { transform: scale(1.07, .95) rotate(2deg); } 70% { transform: scale(.96, 1.05) rotate(-1deg); } }
+  .is-closed .lamp .flame { display: none; }
+  .is-closed .lamp { opacity: .6; }
+  .name { grid-area: name; position: relative; z-index: 1; margin-top: clamp(10px, 1.2vw, 22px); font-weight: 400; font-family: var(--display); line-height: .92; color: var(--cream); }
+  .name .t { display: flex; justify-content: space-between; align-items: flex-end; font-size: clamp(1.3rem, 2.7vw, 3.4rem); padding-inline: .15em; }
+  .name .t small { font: 600 clamp(14px, 1.05vw, 19px)/1.3 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--lamp); padding-bottom: .5em; }
+  .name .fit { font-size: 10.6vw; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .45)); }
+  .ticker { position: relative; z-index: 2; margin-top: clamp(10px, 1.4vw, 24px); background: linear-gradient(90deg, #f2b33d, #f9d684, #f2b33d); color: var(--ground); overflow: hidden; white-space: nowrap; border-block: 2px solid #b97a12; }
+  .ticker > div { display: inline-flex; align-items: center; animation: roll 46s linear infinite; padding-block: 11px; }
+  .ticker span { font-family: var(--display); font-size: clamp(18px, 1.5vw, 24px); padding-inline: 22px; }
+  .ticker em { font: 600 15px/1 var(--text); font-style: normal; letter-spacing: .08em; text-transform: uppercase; margin-left: 10px; }
+  .ticker .sep { width: 9px; height: 9px; padding: 0; background: #8a1a1a; transform: rotate(45deg); }
+  @keyframes roll { to { transform: translateX(-50%); } }
+
+  /* light and dark bands */
+  .light { position: relative; background: var(--cream); background-image: radial-gradient(rgba(94, 20, 20, .11) 1.3px, transparent 1.6px); background-size: 26px 26px; color: var(--ink); padding-block: clamp(56px, 7vw, 120px); }
+  .dark { position: relative; background: linear-gradient(170deg, #2e0808, #5e1414 60%, #7a1f1f); color: var(--cream); padding-block: clamp(56px, 7vw, 120px); overflow: hidden; }
+  .dark h2, .dark h3 { color: var(--cream); }
+  .scallop { position: absolute; left: 0; right: 0; top: -1px; height: 20px; background: radial-gradient(circle at 18px 0, var(--c) 17px, transparent 18px) repeat-x; background-size: 36px 20px; z-index: 3; }
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; margin-bottom: clamp(26px, 3vw, 48px); }
+  .head .eyebrow, .visit .eyebrow { margin-bottom: 10px; }
+  .dark .eyebrow { color: var(--lamp); }
+  .head .aside { max-width: 44ch; font-size: clamp(17px, 1.2vw, 20px); }
+  .more { margin-top: clamp(22px, 2.4vw, 36px) !important; }
+
+  /* week: seven arches, rows below 1080 */
+  .arches { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(8px, 1vw, 18px); align-items: end; }
+  .arch { position: relative; border-radius: 999px 999px 24px 24px; padding: clamp(34px, 3.4vw, 58px) 10px 20px; text-align: center; background: var(--cream); box-shadow: var(--clay); min-height: clamp(300px, 25vw, 400px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .arch .d { font-weight: 700; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .arch .n { font-family: var(--display); font-size: clamp(2.4rem, 3.8vw, 4.4rem); line-height: 1; color: var(--ground); min-height: 1em; }
+  .arch .slot { margin-top: 10px; font-size: clamp(14px, 1.02vw, 16.5px); line-height: 1.3; font-weight: 600; }
+  .arch .slot small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: .04em; }
+  .arch .slot.off { color: #7d5a4f; font-weight: 500; }
+  .arch .tag { margin-top: auto; font-size: 14px; font-weight: 700; color: var(--gold-lo); line-height: 1.25; }
+  .arch.today { background: linear-gradient(175deg, #7a1f1f, #5e1414 55%, #3d0c0c); box-shadow: 0 22px 36px rgba(94, 20, 20, .42), inset 0 6px 10px rgba(255, 255, 255, .22), inset 0 -8px 14px rgba(0, 0, 0, .35); min-height: clamp(340px, 28.5vw, 452px); color: var(--cream); }
+  .arch.today .d, .arch.today .n { color: var(--lamp); }
+  .arch.today .slot small { color: var(--tint); }
+  .arch.today .slot.off { color: var(--tint); }
+  .arch.today .tag { color: var(--ground); background: var(--lamp); padding: 6px 12px; border-radius: 999px; box-shadow: var(--clay-gold); }
+  .rows { display: none; }
+  .rowd { display: grid; grid-template-columns: minmax(92px, auto) 1fr; gap: 4px 16px; align-items: center; padding: 14px 18px; border-radius: 20px; background: var(--cream); box-shadow: var(--clay); }
+  .rowd .d { font-family: var(--display); font-size: 22px; line-height: 1.1; color: var(--ground); }
+  .rowd .d small { display: block; font: 600 14px/1.3 var(--text); color: var(--muted); }
+  .rowd .h { font-weight: 600; font-size: 16px; text-align: right; }
+  .rowd .h small { display: block; font-weight: 600; font-size: 14px; color: var(--gold-lo); }
+  .rowd.today { background: linear-gradient(175deg, #7a1f1f, #5e1414); color: var(--cream); box-shadow: var(--clay-maroon); }
+  .rowd.today .d, .rowd.today .h small { color: var(--lamp); }
+  .rowd.today .d small { color: var(--tint); }
+  [hidden] { display: none !important; }
+  .caveat { margin-top: clamp(22px, 2.4vw, 36px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; border-radius: 22px; background: var(--tint); font-weight: 600; font-size: clamp(17px, 1.2vw, 19px); }
+
+  /* festivals */
+  .fest { border-top: 1px solid rgba(242, 179, 61, .45); }
+  .fest a { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.2fr) auto; gap: 8px 32px; align-items: center; padding: clamp(18px, 2vw, 30px) clamp(10px, 1.4vw, 24px); border-bottom: 1px solid rgba(242, 179, 61, .45); text-decoration: none; color: var(--cream); overflow: hidden; transition: color .3s; }
+  .fest a::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #f2b33d, #f9d684); transform: scaleY(0); transform-origin: bottom; transition: transform .35s cubic-bezier(.2, .7, .2, 1); z-index: 0; }
+  .fest a:hover::before, .fest a.first::before { transform: scaleY(1); }
+  .fest a:hover, .fest a.first { color: var(--ground); }
+  .fest a > * { position: relative; z-index: 1; }
+  .fest h3 { font-size: clamp(1.7rem, 3.3vw, 3.8rem); line-height: 1.04; color: inherit; }
+  .fest p { font-size: clamp(16px, 1.15vw, 19px); max-width: 52ch; }
+  .fest .when { font-weight: 700; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; text-align: right; color: var(--lamp); white-space: nowrap; }
+  .fest a:hover .when, .fest a.first .when { color: var(--ground); }
+  .fest .when small { display: block; font-weight: 500; letter-spacing: .04em; text-transform: none; font-size: 14px; }
+
+  /* poojas: uneven grid */
+  .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 22px); }
+  .cell { position: relative; padding: clamp(20px, 2vw, 32px); border-radius: 28px; background: var(--cream); box-shadow: var(--clay); display: flex; flex-direction: column; gap: 10px; min-height: 220px; grid-column: span var(--span, 4); transition: transform .25s ease; }
+  .cell:hover { transform: translateY(-4px); }
+  .cell h3 { font-size: clamp(1.55rem, 2.1vw, 2.5rem); line-height: 1.05; color: var(--ground); }
+  .cell p { font-size: clamp(16px, 1.12vw, 18.5px); }
+  .cell .ico { width: 58px; height: 58px; border-radius: 18px; background: var(--lamp); color: var(--ground); display: grid; place-items: center; box-shadow: var(--clay-gold); margin-bottom: auto; }
+  .c-a { grid-column: span 5; grid-row: span 2; overflow: hidden; color: var(--cream); justify-content: flex-end; min-height: 480px; background: #2e0808; }
+  .c-a :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .c-a:hover :global(img) { transform: scale(1.04); }
+  .c-a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(46, 8, 8, 0) 18%, rgba(46, 8, 8, .78) 58%, rgba(46, 8, 8, .96) 100%); }
+  .c-a > :not(img) { position: relative; z-index: 1; }
+  .c-a h3 { color: var(--lamp); font-size: clamp(2rem, 3vw, 3.4rem); }
+  .c-f { grid-column: span 12; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; min-height: 0; background: linear-gradient(175deg, #7a1f1f, #5e1414 60%, #3d0c0c); box-shadow: var(--clay-maroon); color: var(--cream); }
+  .c-f h3 { color: var(--lamp); font-size: clamp(1.8rem, 3vw, 3.4rem); max-width: 18ch; }
+
+  /* visit */
+  .visit { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(22px, 3.4vw, 64px); align-items: stretch; }
+  .addr { font-size: clamp(2.3rem, 4.9vw, 5.6rem); line-height: .98; color: var(--ground); }
+  .addr span { display: block; }
+  .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+  .contact a { padding: 16px 18px; text-decoration: none; border-radius: 22px; background: var(--cream); box-shadow: var(--clay); display: block; }
+  .contact a.wide { grid-column: 1 / -1; }
+  .contact .k { display: block; font-weight: 700; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-lo); }
+  .contact .v { display: block; font-family: var(--display); font-size: clamp(1.25rem, 1.6vw, 1.75rem); line-height: 1.2; color: var(--ground); overflow-wrap: anywhere; }
+  .about { margin-top: 26px !important; font-size: clamp(17px, 1.2vw, 19.5px); max-width: 58ch; }
+  .mapbox { position: relative; border-radius: 32px; overflow: hidden; box-shadow: var(--clay); border: 8px solid var(--cream); min-height: 440px; background: var(--tint); }
+  .mapbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: sepia(.42) saturate(1.25) hue-rotate(-12deg) contrast(1.02); }
+  .mapbox .pin { position: absolute; left: 18px; bottom: 18px; right: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 999px; background: rgba(46, 8, 8, .86); color: var(--cream); font-weight: 600; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .mapbox .pin .btn { min-height: 44px; padding: 0 20px; font-size: 16px; flex: 0 0 auto; }
+  .photos { display: flex; gap: 14px; margin-top: 28px; }
+  .photos :global(img) { width: 31%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 20px; border: 6px solid var(--cream); box-shadow: 0 16px 28px rgba(94, 20, 20, .3); }
+  .photos :global(img:nth-child(1)) { transform: rotate(-3deg); }
+  .photos :global(img:nth-child(2)) { transform: translateY(-10px) rotate(1.5deg); }
+  .photos :global(img:nth-child(3)) { transform: rotate(3.5deg); }
+
+  /* ashta lakshmi */
+  .ashta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(22px, 4vw, 80px); align-items: center; }
+  .lotus { position: relative; width: min(100%, 640px); aspect-ratio: 1; margin-inline: auto; }
+  .lotus svg { width: 100%; height: 100%; overflow: visible; }
+  .lotus .back { fill: none; stroke: #f2b33d; stroke-width: 1.5; opacity: .45; }
+  .petal { cursor: pointer; }
+  .petal path { fill: rgba(242, 179, 61, .12); stroke: var(--lamp); stroke-width: 2; transition: fill .3s; }
+  .petal text { font-family: var(--display); font-size: 30px; fill: var(--lamp); text-anchor: middle; dominant-baseline: central; transition: fill .3s; }
+  .petal:hover path { fill: rgba(242, 179, 61, .3); }
+  .petal.on path { fill: url(#pg); stroke: #ffedb8; }
+  .petal.on text { fill: var(--ground); }
+  .petal:focus-visible { outline: none; }
+  .petal:focus-visible path { stroke: var(--cream); stroke-width: 4; }
+  .lotus .core { fill: #2e0808; stroke: var(--lamp); stroke-width: 3; }
+  .lotus .sri { font-family: var(--display); font-size: 54px; fill: var(--lamp); text-anchor: middle; dominant-baseline: central; }
+  .ash-n { font-weight: 700; letter-spacing: .16em; font-size: 14px; text-transform: uppercase; color: var(--lamp); }
+  .ash-name { font-size: clamp(2.6rem, 6vw, 6.8rem); line-height: .95; margin: .12em 0 .14em !important; min-height: 1.9em; }
+  .ash-mean { font-size: clamp(19px, 1.7vw, 28px); font-weight: 500; min-height: 1.6em; }
+  .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
+  .chips button { font: 600 15.5px/1.2 var(--text); color: var(--cream); padding: 12px 8px; min-height: 48px; border-radius: 14px; cursor: pointer; border: 1px solid rgba(255, 255, 255, .34); background: rgba(255, 255, 255, .1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .chips button.on { background: var(--lamp); color: var(--ground); border-color: var(--lamp); box-shadow: var(--clay-gold); }
+
+  /* give */
+  .give { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 24px); }
+  .give .cell { min-height: 250px; grid-column: auto; }
+  .give .num { font-family: var(--display); font-size: clamp(3rem, 5vw, 5.4rem); line-height: .9; color: var(--lamp); -webkit-text-stroke: 1px var(--gold-lo); margin-bottom: auto; }
+  .give .email { font-weight: 700; color: var(--ground); overflow-wrap: anywhere; }
+  .give .small { font-size: 15px; color: var(--muted); }
+  .give .btn { align-self: flex-start; margin-top: 8px; }
+
+  /* phone bar */
+  .bar { display: none; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; border-radius: 26px; background: rgba(46, 8, 8, .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(242, 179, 61, .5); box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+  .bar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; border-radius: 18px; color: var(--lamp); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .bar a.main { background: var(--lamp); color: var(--ground); box-shadow: var(--clay-gold); }
+
+  /* tablet */
+  @media (max-width: 1079px) {
+    .hero-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "shrine shrine" "name name" "live say"; row-gap: 22px; align-items: start; }
+    .shrine-slot { justify-self: center; width: clamp(240px, 40vw, 380px); }
+    .name { margin-top: -10px; }
+    .arches { display: none; }
+    .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .cell { grid-column: span 6; }
+    .c-a { grid-column: span 12; grid-row: auto; min-height: 380px; }
+    .c-f { grid-column: span 12; }
+    .fest a { grid-template-columns: minmax(0, 1fr) auto; }
+    .fest p { grid-column: 1 / -1; grid-row: 2; }
+    .visit, .ashta { grid-template-columns: minmax(0, 1fr); }
+    .lotus { width: min(100%, 520px); }
+    .mapbox { min-height: 380px; }
   }
-  .hero-mandala {
-    position: absolute; width: 900px; height: 900px; right: -220px; top: 50%; translate: 0 -50%;
-    background: repeating-conic-gradient(from 0deg, rgba(242,213,138,.07) 0 6deg, transparent 6deg 12deg);
-    border-radius: 50%; animation: spin 120s linear infinite; pointer-events: none;
-    mask: radial-gradient(circle, #000 30%, transparent 70%);
-  }
-  @keyframes spin { to { rotate: 360deg; } }
-  .hero-inner { position: relative; z-index: 2; padding: clamp(70px, 9vw, 110px) 0 40px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center; width: min(1240px, 100% - 32px); }
-  .hero-copy { max-width: 560px; animation: rise 1.2s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes rise { from { opacity: 0; transform: perspective(800px) translateY(40px) rotateX(18deg); } }
-  .hero h1 { color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.35); }
-  .hero-deva { font-family: var(--deva); color: var(--gold-soft); font-size: 1.3rem; margin-bottom: .3em; }
-  .hero-sub { color: var(--gold-soft); letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; font-weight: 600; }
-  .hero-text { font-size: 1.15rem; color: #f6e7d8; max-width: 48ch; }
-  .btn-ghost { border-color: rgba(255,255,255,.6); color: #fff; background: rgba(255,255,255,.06); backdrop-filter: blur(4px); }
-  .btn-ghost:hover { background: rgba(255,255,255,.16); color: #fff; }
-  .scroll-cue { position: absolute; bottom: 22px; left: 50%; translate: -50% 0; width: 26px; height: 42px; border: 2px solid rgba(255,255,255,.5); border-radius: 14px; z-index: 2; }
-  .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; background: var(--gold-soft); border-radius: 2px; animation: cue 1.8s infinite; }
-  @keyframes cue { to { transform: translateY(14px); opacity: 0; } }
-
-  .welcome { align-items: center; gap: 48px; }
-  .align-start { align-items: start; gap: 40px; }
-  .photo-frame { border-radius: 20px; overflow: hidden; border: 6px solid #fff; outline: 2px solid var(--gold); box-shadow: var(--shadow); }
-  .photo-frame :global(img) { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: center 25%; }
-
-
-  .svc-list { display: grid; gap: 12px; margin: 18px 0 22px; }
-  .svc { display: flex; gap: 14px; align-items: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-  .svc h3 { font-size: 1.2rem; margin: 0 0 2px; }
-  .svc p { margin: 0; font-size: .95rem; color: var(--muted); }
-  .svc-icon { font-size: 1.6rem; line-height: 1.2; }
-
-  .festivals { background: linear-gradient(180deg, #fbeedd, var(--cream)); }
-  .fest { border-top: 4px solid var(--saffron); }
-  .fest-when { color: var(--saffron); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
-
-  .donate-band { padding: clamp(56px, 9vw, 96px) 0; color: #fff; background:
-    radial-gradient(circle at 50% 120%, rgba(232,137,29,.45), transparent 60%),
-    linear-gradient(135deg, #3a0b0b, var(--maroon)); }
-  .donate-band h2 { color: #fff; }
-  .donate-band .lead { color: #f2dcc7; }
-
-  @media (max-width: 860px) {
-    .hero-inner { grid-template-columns: 1fr; padding-top: 84px; }
-    .hero-copy { text-align: center; margin-inline: auto; }
-    .hero-copy .btn-row { justify-content: center; }
-    .hero-mandala { right: 50%; translate: 50% -50%; }
+  /* phone */
+  @media (max-width: 640px) {
+    :global(body) { padding-bottom: 86px; background: #240606; }
+    .hero-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "shrine" "name" "live" "say"; row-gap: 16px; padding-top: 58px; }
+    .shrine-slot { width: min(62vw, 250px); }
+    .name { margin-top: -8px; }
+    .name .t:last-child small { display: none; }
+    .name .t:last-child { justify-content: flex-end; }
+    .name .t { font-size: 1.5rem; }
+    .say { padding-bottom: 6px; }
+    .rows { grid-template-columns: minmax(0, 1fr); }
+    .cell, .c-a, .c-f { grid-column: span 12; }
+    .cell { min-height: 0; }
+    .cell .ico { margin-bottom: 6px; }
+    .c-a { min-height: 340px; }
+    .fest a { grid-template-columns: minmax(0, 1fr); }
+    .fest .when { text-align: left; grid-row: 1; white-space: normal; }
+    .fest h3 { grid-row: 2; }
+    .fest p { grid-row: 3; }
+    .contact { grid-template-columns: minmax(0, 1fr); }
+    .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .give { grid-template-columns: minmax(0, 1fr); }
+    .give .cell { min-height: 0; }
+    .bar { display: grid; }
+    .caveat { flex-direction: column; align-items: flex-start; }
+    .mapbox .pin { flex-direction: column; align-items: flex-start; border-radius: 22px; }
   }
 </style>

@@ -4,6 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import { Image } from 'astro:assets';
 import { temple, fullAddress } from '../data/temple';
 import { deityImages, mainDeity } from '../data/gallery';
+import { ashtaLakshmi } from '../data/ashta';
 const aboutImg = deityImages[2] ?? mainDeity;
 ---
 
@@ -44,16 +45,7 @@ const aboutImg = deityImages[2] ?? mainDeity;
       </div>
       <div class="ashta">
         {
-          [
-            ['Adi Lakshmi', 'The primal Mother'],
-            ['Dhana Lakshmi', 'Wealth & prosperity'],
-            ['Dhanya Lakshmi', 'Nourishment & harvest'],
-            ['Gaja Lakshmi', 'Abundance & royalty'],
-            ['Santana Lakshmi', 'Children & family'],
-            ['Veera Lakshmi', 'Courage & strength'],
-            ['Vijaya Lakshmi', 'Victory & success'],
-            ['Vidya Lakshmi', 'Knowledge & wisdom'],
-          ].map(([n, d], i) => (
+          ashtaLakshmi.map(([n, d], i) => (
             <div class="ashta-item" data-reveal data-tilt="12" style={`--d:${(i % 4) * 80}ms`}>
               <span class="num pop">{i + 1}</span>
               <h3 class="pop">{n}</h3>

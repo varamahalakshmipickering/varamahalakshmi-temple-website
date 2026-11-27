@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import PageHead from '../components/PageHead.astro';
 import HoursTable from '../components/HoursTable.astro';
 import { temple, services } from '../data/temple';
+import { serviceIcon } from '../lib/icons';
 ---
 
 <Base title="Timings & Services" description={`Opening hours, daily rituals, special poojas, nitya seva and seva sponsorships at ${temple.name}, Pickering.`}>
@@ -36,7 +38,7 @@ import { temple, services } from '../data/temple';
         {
           services.map((s) => (
             <article class="card" data-reveal data-tilt="8">
-              <div class="icon pop">{s.icon}</div>
+              <div class="icon pop"><Icon name={serviceIcon(s.title)} size={32} /></div>
               <h3 class="pop">{s.title}</h3>
               <p>{s.text}</p>
             </article>
