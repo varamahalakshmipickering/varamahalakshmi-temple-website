@@ -10,8 +10,8 @@ backend:
     uploadMedia: "Add photo “{{path}}” (website editor)"
     deleteMedia: "Remove photo “{{path}}” (website editor)"
 
-site_url: https://varamahalakshmi.netlify.app
-display_url: https://varamahalakshmi.netlify.app
+site_url: https://shridwar.com
+display_url: https://shridwar.com
 logo_url: /favicon.svg
 locale: en
 

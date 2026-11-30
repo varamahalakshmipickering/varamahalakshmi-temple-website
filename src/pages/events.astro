@@ -6,7 +6,7 @@ import { temple, events, updatesHref } from '../data/temple';
 import { calendarEvents, googleLink, slugify } from '../lib/calendar';
 
 const cal = new Map(calendarEvents.map((c) => [c.slug, c]));
-const host = 'varamahalakshmi.netlify.app';
+const host = 'shridwar.com';
 
 const fmt = (d: string) =>
   new Date(d + 'T12:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });

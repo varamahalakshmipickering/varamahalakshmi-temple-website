@@ -61,7 +61,7 @@ The contact form at `/contact/` submits directly to Netlify Forms. On Netlify, m
 
 ## Website editor for the committee (`/admin/`)
 
-Committee members edit the site at **https://varamahalakshmi.netlify.app/admin/** with no code:
+Committee members edit the site at **https://shridwar.com/admin/** with no code:
 announcement banner, temple hours, festivals (and their dates), poojas and services,
 contact details and links, and photos (Media → Upload). Each save is a commit to GitHub and
 Netlify rebuilds the live site in about a minute.
@@ -72,7 +72,7 @@ The editor is Decap CMS (`public/admin/`), signing in with GitHub.
 One-time setup:
 1. Netlify: **Site configuration → Build & deploy → Link repository** to this GitHub repo (branch `main`).
 2. GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App**.
-   Homepage URL `https://varamahalakshmi.netlify.app`, callback URL `https://api.netlify.com/auth/done`.
+   Homepage URL `https://shridwar.com`, callback URL `https://api.netlify.com/auth/done`.
    Copy the Client ID and generate a Client secret.
 3. Netlify: **Site configuration → Access & security → OAuth → Install provider → GitHub**, paste both.
 4. Each committee member needs a free GitHub account, added to this repo as a collaborator

@@ -5,7 +5,7 @@ import { temple, events, hours, fullAddress } from '../data/temple';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const RRULE_DAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-const SITE = 'https://varamahalakshmi.netlify.app';
+const SITE = 'https://shridwar.com';
 
 export const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
