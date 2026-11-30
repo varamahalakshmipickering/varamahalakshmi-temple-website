@@ -86,6 +86,9 @@ export const announcement: { text: string; link: string; linkLabel: string } = a
 export const updatesHref = temple.updatesLink ||
   `${temple.whatsapp}?text=${encodeURIComponent('Namaste, please add me to the temple’s festival and pooja updates.')}`;
 
+// Who built the website (footer). url: a website, mailto: or WhatsApp link; empty shows the name without a link.
+export const credit = { label: 'Website by', name: 'VBION Software Solutions', url: '' };
+
 // Sacred verses shown on the site. Devanagari, transliteration and a plain-English meaning.
 export const verses = {
   ashtakam: {
