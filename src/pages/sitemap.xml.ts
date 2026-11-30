@@ -1,8 +1,9 @@
-// sitemap.xml for search engines: every public page (not the editor, poster or thank-you pages).
+// sitemap.xml for search engines: every public page (not the editor, poster or thank-you pages, and
+// not /panchangam/, which shows the current year's page).
 import type { APIRoute } from 'astro';
 import { PANCHANG_YEARS } from '../lib/panchang';
 
-const PAGES = ['/', '/about/', '/timings/', '/events/', '/panchangam/', '/gallery/', '/donate/', '/contact/', '/book/', ...PANCHANG_YEARS.map((y) => `/panchangam/${y}/`)];
+const PAGES = ['/', '/about/', '/timings/', '/events/', '/gallery/', '/donate/', '/contact/', '/book/', ...PANCHANG_YEARS.map((y) => `/panchangam/${y}/`)];
 
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL('https://shridwar.com')).href.replace(/\/$/, '');

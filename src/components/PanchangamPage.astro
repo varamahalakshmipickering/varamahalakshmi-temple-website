@@ -28,7 +28,7 @@ const longDate = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateStrin
 const moon = moonPath;
 ---
 
-<Base title={`Panchangam ${YEAR}`} description={`${YEAR} Panchangam for ${PLACE}: daily tithi, nakshatra, yoga, karana, sunrise, Rahu kalam and festival dates, from ${temple.name}.`}>
+<Base title={`Panchangam ${YEAR}`} canonicalPath={`/panchangam/${YEAR}/`} description={`${YEAR} Panchangam for ${PLACE}: daily tithi, nakshatra, yoga, karana, sunrise, Rahu kalam and festival dates, from ${temple.name}.`}>
   <PageHead title={`Panchangam ${YEAR}`} subtitle={`${samvatsaras.join(' & ')} Samvatsara · the sacred calendar for every day, for ${PLACE}`} />
 
   <section class="section pg">

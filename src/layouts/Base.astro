@@ -9,6 +9,7 @@ import { mainDeity } from '../data/gallery';
 const ogImage = mainDeity ? (await getImage({ src: mainDeity.src, width: 1200, format: 'jpg' })).src : '/favicon.svg';
 
 interface Props {
+  canonicalPath?: string; // when another page is the one search engines should show
   title?: string;
   description?: string;
 }
@@ -16,10 +17,11 @@ interface Props {
 const {
   title,
   description = `${temple.name} (${temple.altNames.join(' / ')}) in Pickering, Ontario. Daily rituals, special poojas, nitya seva, prasadam and festivals.`,
+  canonicalPath,
 } = Astro.props;
 
 const pageTitle = title ? `${title} | ${temple.name}` : `${temple.name} | Pickering, Ontario`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 
 const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const jsonLd = {
