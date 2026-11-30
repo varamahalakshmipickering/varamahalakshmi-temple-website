@@ -3,6 +3,7 @@
 // Netlify (Forms) and can be emailed to the temple. No server needed.
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import PrivacyNote from '../../components/PrivacyNote.astro';
 import { Image } from 'astro:assets';
 import { temple, poojaOptions, nakshatras, hours, fmtTime } from '../../data/temple';
 import { deityImages, mainDeity } from '../../data/gallery';
@@ -89,6 +90,7 @@ const early = hours.filter((h) => h.slots[0]?.[0] < '09:00').map((h) => `${h.nam
         </fieldset>
 
         <p class="note">This is a request. The temple will contact you to confirm the date, the time and the dakshina.</p>
+        <PrivacyNote use="arrange your pooja or seva, include the names in the sankalpam and contact you about it" />
         <button class="btn btn-maroon send" type="submit"><Icon name="lamp" size={20} />Send booking request</button>
       </form>
 
@@ -158,8 +160,8 @@ const early = hours.filter((h) => h.slots[0]?.[0] < '09:00').map((h) => `${h.nam
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--lamp); box-shadow: 0 0 0 4px rgba(242, 179, 61, .3); }
   .radios { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
   .radios .lbl { width: 100%; font-weight: 600; }
-  .radios label { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; padding: 10px 14px; border-radius: 999px; background: #fff; border: 1.5px solid #e6cf9f; cursor: pointer; }
-  .radios input { width: 18px; height: 18px; min-height: 0; accent-color: var(--ground); }
+  .radios label { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 8px; font-weight: 500; padding: 10px 14px; border-radius: 999px; background: #fff; border: 1.5px solid #e6cf9f; cursor: pointer; }
+  .radios label > input { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; accent-color: var(--ground); }
   .hp { position: absolute; left: -9999px; }
   .note { font-size: 15.5px; color: var(--muted); margin: 0 0 16px; }
   .send { width: 100%; min-height: 58px; font-size: 18px; }

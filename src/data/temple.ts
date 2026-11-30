@@ -27,7 +27,6 @@ export const temple = {
   phoneE164: contact.phoneE164,
   whatsapp: `https://wa.me/${digits}`,
   email: contact.email,
-  rating: { value: 4.8, count: 12, source: 'Google' },
   timeZone: 'America/Toronto',
   // WhatsApp channel invite link for festival updates (empty: a WhatsApp message asking to join).
   updatesLink: contact.updatesLink,

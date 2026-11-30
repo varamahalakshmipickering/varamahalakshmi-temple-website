@@ -7,6 +7,9 @@ import { calendarEvents, googleLink, slugify } from '../lib/calendar';
 
 const cal = new Map(calendarEvents.map((c) => [c.slug, c]));
 const host = 'shridwar.com';
+// A WhatsApp message with the festival's name, date and link, to send to any chat or group.
+const shareLink = (e: (typeof events)[number]) =>
+  `https://wa.me/?text=${encodeURIComponent(`${e.title}\n${e.date ? fmt(e.date) : e.season}\n${temple.name}, ${temple.address.city}\nhttps://${host}/events/#${slugify(e.title)}`)}`;
 
 const fmt = (d: string) =>
   new Date(d + 'T12:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
@@ -19,7 +22,7 @@ const fmt = (d: string) =>
     <div class="container timeline">
       {
         events.map((e, i) => (
-          <article class="ev" data-reveal style={`--d:${i * 60}ms`}>
+          <article class="ev" id={slugify(e.title)} data-reveal style={`--d:${i * 60}ms`}>
             <div class="ev-dot" aria-hidden="true"><Icon name="lamp" size={24} /></div>
             <div class="card ev-card" data-tilt="5">
               <p class="ev-when">{e.date ? fmt(e.date) : e.season}</p>
@@ -33,6 +36,7 @@ const fmt = (d: string) =>
               ) : (
                 <p class="tba">Date to be announced</p>
               )}
+              <a class="share" href={shareLink(e)} target="_blank" rel="noopener" aria-label={`Share ${e.title} on WhatsApp`}><Icon name="chat" size={20} />Share on WhatsApp</a>
             </div>
           </article>
         ))
@@ -65,6 +69,9 @@ const fmt = (d: string) =>
   .ev-dot { position: absolute; left: -56px; top: 18px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--gold); border-radius: 50%; color: var(--maroon); }
   .ev-card h2 { font-size: 1.7rem; margin-bottom: .3em; }
   .ev-when { color: var(--saffron); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; margin-bottom: 4px; }
+  .ev { scroll-margin-top: 96px; }
+  .share { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-weight: 600; text-decoration: none; }
+  .share:hover { text-decoration: underline; }
   .add { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .add .btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
   .sub { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px 24px; align-items: center; max-width: 1000px; margin: 8px auto 36px; padding: clamp(20px, 2.6vw, 34px); border-radius: 28px; color: var(--cream); background: linear-gradient(170deg, #7a1f1f, #5e1414 60%, #3d0c0c); box-shadow: var(--clay-maroon); }

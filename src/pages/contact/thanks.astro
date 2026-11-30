@@ -1,15 +1,15 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
+import ThanksPage from '../../components/ThanksPage.astro';
+import Icon from '../../components/Icon.astro';
+import { temple } from '../../data/temple';
 ---
 
-<Base title="Message received" description="Confirmation that your contact message was submitted.">
-  <PageHead title="Message received" subtitle="Thank you for contacting the temple" />
-
-  <section class="section center">
-    <div class="container">
-      <p class="lead">If your enquiry needs a reply, we’ll use the email address you shared.</p>
-      <a class="btn btn-primary" href="/contact/">Back to Contact</a>
-    </div>
-  </section>
-</Base>
+<ThanksPage
+  title="Message received"
+  description={`Your message has reached ${temple.name}.`}
+  heading="Your message has reached the temple"
+  lead="Thank you for writing to us. If your message needs a reply, the temple will answer at the email address you gave."
+  bless="May Sri Mahalakshmi’s grace be with you and your family."
+>
+  <a class="btn btn-ghost" href={temple.whatsapp} target="_blank" rel="noopener"><Icon name="chat" size={20} />WhatsApp the temple</a>
+</ThanksPage>

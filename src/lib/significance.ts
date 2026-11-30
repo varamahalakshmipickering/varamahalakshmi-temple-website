@@ -3,7 +3,7 @@
 
 type Fest = { name: string; kind: string };
 type Day = {
-  date: string; weekday: number; vara: string; sunset: string; moonrise: string | null; tithiNo: number; masa: string; rahu: string;
+  date: string; weekday: number; vara: string; sunset: string; nightMoonrise: string | null; tithiNo: number; masa: string; rahu: string;
   tithi: { name: string }; nakshatra: { name: string }; festivals: Fest[];
 };
 
@@ -33,7 +33,7 @@ const FESTIVAL: [RegExp, string][] = [
   [/^Holika Dahan/, 'The bonfire of Holika: the victory of Prahlada’s devotion over pride.'],
   [/^Holi/, 'The festival of colours and the joy of spring.'],
   [/^Makara Sankranti/, 'The Sun begins its northward journey. A harvest festival of gratitude, with Pongal, sesame and jaggery.'],
-  [/^Mesha Sankranti/, 'The solar New Year: Tamil New Year (Puthandu) and Vishu.'],
+  [/^Tamil New Year/, 'Puthandu, the Tamil solar New Year. Families begin the day with prayers and an auspicious first sight.'],
   [/^Vaikuntha Ekadashi/, 'The gates of Vaikuntha open. The holiest Ekadashi of the year, devoted to Lord Vishnu.'],
 ];
 
@@ -43,7 +43,7 @@ const OBSERVANCE: Record<string, (d: Day, f: Fest) => string> = {
   amavasya: () => 'The new moon: a day to offer prayers in remembrance of our ancestors.',
   vrat: (d, f) =>
     /Sankashti/.test(f.name)
-      ? `Sacred to Lord Ganesha, the remover of obstacles. Devotees fast until moonrise${d.moonrise ? ` (${d.moonrise})` : ''}.`
+      ? `Sacred to Lord Ganesha, the remover of obstacles. Devotees fast until moonrise${d.nightMoonrise ? ` (${d.nightMoonrise})` : ''}.`
       : `Sacred to Lord Shiva. The twilight hour around sunset (${d.sunset}) is especially holy.`,
   sankranti: (_d, f) => `The Sun enters ${f.name.replace(' Sankranti', '')} today, beginning a new solar month.`,
   friday: () => 'Friday is Sri Mahalakshmi’s own day. The temple opens at 7:00 AM for the Friday Lakshmi Pooja.',

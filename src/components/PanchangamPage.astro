@@ -120,7 +120,7 @@ const moon = moonPath;
                         <b>{Number(x.d.date.slice(8))}</b>
                         <span>
                           {x.name}
-                          <small>{longDate(x.d.date).split(',')[0]} · {x.d.tithi.name}</small>
+                          <small>{longDate(x.d.date).split(',')[0]}</small>
                         </span>
                       </a>
                     </li>
@@ -137,10 +137,11 @@ const moon = moonPath;
         <p>
           It is calculated from the true positions of the Sun and Moon (Drik Ganita) with the Lahiri ayanamsa, for {PLACE},
           and all times are Toronto time (Eastern Time). The day runs from sunrise to sunrise; the tithi, nakshatra, yoga and karana shown are those at
-          sunrise, with the time each one ends. Lunar months follow the amanta reckoning.
+          sunrise, with the time each one ends. Lunar months follow the amanta reckoning. Each festival is placed on the day its tithi is present at
+          the time tradition asks for, such as midday for Sri Rama Navami, dusk for Deepavali and midnight for Maha Shivaratri.
         </p>
         <p>
-          Families and traditions sometimes keep a festival a day apart, and the temple may celebrate on a different day.
+          Families and traditions sometimes keep a festival or fast a day apart (Vaishnava Ekadashi is at times the next day), and the temple may celebrate on a different day.
           For pooja dates and muhurtham, please ask the priest: call or WhatsApp <a href={`tel:${temple.phoneE164}`}>{temple.phone}</a>.
         </p>
       </div>
@@ -176,6 +177,10 @@ const moon = moonPath;
   const row = (k: string, s: Span) =>
     `<div class="r"><dt>${k}</dt><dd><b>${esc(s.name)}</b><span>${s.until === 'full day' ? 'all day and night' : `until ${esc(s.until)}`}${s.next ? `, then ${esc(s.next)}` : ''}</span></dd></div>`;
 
+  // A WhatsApp message with the festival, its date and a link that opens this day.
+  const shareLink = (name: string, iso: string) =>
+    `https://wa.me/?text=${encodeURIComponent(`${name.split(' · ')[0]}\n${fmtLong(iso)}\nSri Varamahalakshmi Temple, Pickering\n${location.origin}/panchangam/${iso.slice(0, 4)}/#${iso}`)}`;
+
   function showMonth(m: number) {
     month = (m + 12) % 12;
     monthsEl.forEach((el, i) => (el.hidden = i !== month));
@@ -194,6 +199,7 @@ const moon = moonPath;
       .map((f) => `<li class="${f.kind}">${esc(f.name)}${f.kind === 'friday' ? ' · opens 7:00 AM' : ''}</li>`)
       .join('');
     const why = todaySpecial(d as any);
+    const major = d.festivals.find((f) => f.kind === 'major');
     detail.innerHTML = `
       <p class="d-vara">${esc(d.vara)} · ${esc(d.samvatsara)} Samvatsara</p>
       <h2 class="d-date">${fmtLong(d.date)}</h2>
@@ -218,7 +224,10 @@ const moon = moonPath;
         <div><dt>Gulika kalam</dt><dd>${d.gulika}</dd></div>
       </dl>
       <p class="hint">Abhijit muhurtam is an auspicious time around midday. Rahu kalam, Yamagandam and Gulika kalam are traditionally avoided for new beginnings.</p>
-      <a class="btn btn-maroon" href="/book/?date=${d.date}">Book a pooja on this day</a>`;
+      <div class="acts">
+        <a class="btn btn-gold" href="/book/?date=${d.date}">Book a pooja on this day</a>
+        ${major ? `<a class="btn btn-ghost" href="${shareLink(major.name, d.date)}" target="_blank" rel="noopener">Share on WhatsApp</a>` : ''}
+      </div>`;
     if (location.hash.slice(1) !== date) history.replaceState(null, '', `#${date}`);
     if (scroll && innerWidth < 1000) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -328,6 +337,7 @@ const moon = moonPath;
   .detail :global(.times .good) { grid-column: 1 / -1; background: rgba(242, 179, 61, .18); box-shadow: inset 0 0 0 1px rgba(242, 179, 61, .5); }
   .detail :global(.times .good dd) { color: var(--lamp); }
   .detail :global(.hint) { font-size: 13.5px; color: var(--tint); margin: -6px 0 18px; }
+  .detail :global(.acts) { display: grid; gap: 10px; }
   .detail :global(.btn) { width: 100%; justify-content: center; }
 
   .fest { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin-top: 28px; }

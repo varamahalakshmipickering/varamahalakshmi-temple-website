@@ -1,0 +1,18 @@
+---
+// Short privacy note under a form. `use` completes the sentence "We use these details only to …".
+import { temple } from '../data/temple';
+
+interface Props { use: string }
+const { use } = Astro.props;
+---
+
+<p class="privacy">
+  <b>Your privacy.</b> We use these details only to {use}. They reach the temple through our website host, Netlify, and we do not sell them
+  or use them for advertising. To have them corrected or removed, write to <a href={`mailto:${temple.email}`}>{temple.email}</a>.
+</p>
+
+<style>
+  .privacy { margin: 0 0 18px; padding: 12px 16px; border-radius: 14px; background: rgba(94, 20, 20, .06); color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .privacy b { color: var(--ground); }
+  .privacy a { overflow-wrap: anywhere; }
+</style>

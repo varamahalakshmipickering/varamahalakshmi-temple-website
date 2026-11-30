@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import PageHead from '../components/PageHead.astro';
+import PrivacyNote from '../components/PrivacyNote.astro';
 import HoursTable from '../components/HoursTable.astro';
 import { temple, fullAddress, mapsLink, mapsEmbed } from '../data/temple';
 ---
@@ -43,6 +44,7 @@ import { temple, fullAddress, mapsLink, mapsEmbed } from '../data/temple';
             </select>
           </label>
           <label>Message<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+          <PrivacyNote use="answer your message" />
           <button class="btn btn-primary" type="submit">Send message</button>
         </form>
       </div>
