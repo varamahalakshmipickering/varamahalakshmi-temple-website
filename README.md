@@ -41,6 +41,8 @@ Drop deity/temple photos into `src/assets/deities/` (any name, .jpg/.png/.webp).
 
 Any static host works (Netlify, Vercel, Cloudflare Pages, GitHub Pages): build command `npm run build`, output directory `dist`.
 
+The contact form at `/contact/` submits directly to Netlify Forms. On Netlify, messages are saved under the `contact` form, and visitors see a confirmation at `/contact/thanks/`. Email notifications are separate from submission storage.
+
 ## Features added (Nov 2026)
 
 - **Pooja & seva booking** (`/book/`): a Netlify form. After deploying, in Netlify go to
