@@ -9,3 +9,10 @@
   for = "/calendar/*"
   [headers.values]
     Content-Type = "text/calendar; charset=utf-8"
+
+# The old Netlify address sends visitors to the temple's own domain.
+[[redirects]]
+  from = "https://varamahalakshmi.netlify.app/*"
+  to = "https://shridwar.com/:splat"
+  status = 301
+  force = true

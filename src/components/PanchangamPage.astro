@@ -262,6 +262,10 @@ const moon = moonPath;
   .years a { padding: 7px 18px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 15px; color: var(--muted); }
   .years a:hover { color: var(--ground); background: rgba(94, 20, 20, .08); }
   .years a[aria-current='page'] { background: var(--lamp); color: var(--ground); box-shadow: var(--clay-gold); }
+  @media (max-width: 640px) {
+    .years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; border-radius: 20px; }
+    .years a { padding: 8px 0; text-align: center; }
+  }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .bar h2 { margin: 0; font-size: clamp(1.6rem, 2.8vw, 2.3rem); text-align: center; }
   .arrow { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--ground); color: var(--lamp); font-size: 28px; line-height: 1; cursor: pointer; box-shadow: var(--clay-maroon); }
