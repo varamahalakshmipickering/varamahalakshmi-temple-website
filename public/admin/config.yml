@@ -2,7 +2,7 @@
 # Netlify then rebuilds the live site in about a minute.
 backend:
   name: github
-  repo: vbionsoftwaresolutions/vbion-mahalakshmi-temple
+  repo: varamahalakshmipickering/varamahalakshmi-temple-website
   branch: main
   base_url: https://api.netlify.com
   commit_messages:

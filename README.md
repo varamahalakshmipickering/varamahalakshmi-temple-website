@@ -2,6 +2,13 @@
 
 Astro static site for Sri Varamahalakshmi Temple (Sri Mahalakshmi Temple - Canada / Sri Varamahalakshmi Peetam), 955 Brock Rd, Unit 1C, Pickering, ON.
 
+## Ownership
+
+- Code: https://github.com/varamahalakshmipickering/varamahalakshmi-temple-website (account `varamahalakshmi.pickering@gmail.com`).
+- Public contact on the website: shridwar.ca@gmail.com (`src/data/site/contact.json`).
+- Domain: shridwar.com (GoDaddy, owned by the temple).
+- Built by VBION Software Solutions.
+
 ## Develop
 
 ```sh
