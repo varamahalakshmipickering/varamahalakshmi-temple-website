@@ -89,8 +89,9 @@ p { margin: 0 0 1em; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .grid { display: grid; gap: 20px; }
-.grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-.grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.grid > * { min-width: 0; }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 .card { background: var(--cream); border-radius: var(--radius); padding: 26px; box-shadow: var(--clay); }
 .card .icon { width: 58px; height: 58px; border-radius: 18px; background: var(--lamp); display: grid; place-items: center; box-shadow: var(--clay-gold); margin-bottom: 14px; }
 .card .icon svg { width: 32px; height: 32px; }

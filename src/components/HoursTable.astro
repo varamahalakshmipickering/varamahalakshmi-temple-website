@@ -14,12 +14,9 @@ import { hours, hoursNote, fmtTime, temple } from '../data/temple';
           <tr data-day={h.day}>
             <th scope="row">{h.name}</th>
             <td>
-              {h.slots.map(([a, b], i) => (
-                <span class="slot">
-                  {fmtTime(a)} – {fmtTime(b)}
-                  {i < h.slots.length - 1 && <span class="sep">,</span>}
-                </span>
-              ))}
+              <div class="slots">
+                {h.slots.map(([a, b]) => <span class="slot">{fmtTime(a)} – {fmtTime(b)}</span>)}
+              </div>
             </td>
           </tr>
         ))
@@ -49,18 +46,20 @@ import { hours, hoursNote, fmtTime, temple } from '../data/temple';
 </script>
 
 <style>
+  .hours { container-type: inline-size; }
   .hours-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
   .hours-head h3 { margin: 0; }
   .status { font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
   .status.open { background: #e3f4e6; color: #1d6b2c; }
   .status.closed { background: #f8e4e1; color: #8a2a1e; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  th { font-weight: 600; width: 38%; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-weight: 600; width: 1%; white-space: nowrap; padding-right: 18px; }
   td { color: var(--muted); }
+  .slots { display: grid; gap: 2px 20px; font-variant-numeric: tabular-nums; }
   .slot { white-space: nowrap; }
-  .sep { margin-right: 6px; }
+  @container (max-width: 290px) { th, td { padding-inline: 4px; font-size: 14.5px; } th { padding-right: 8px; } }
+  @container (min-width: 480px) { .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   tr.today th, tr.today td { color: var(--maroon); font-weight: 600; background: #fbeedd; }
   .note { font-size: 0.88rem; color: var(--muted); margin: 14px 0 0; }
-  @media (max-width: 420px) { .slot { display: block; white-space: normal; } .sep { display: none; } }
 </style>

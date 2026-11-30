@@ -67,7 +67,7 @@ const fmt = (d: string) =>
   .timeline::before { content: ''; position: absolute; left: 21px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--gold), var(--saffron)); }
   .ev { position: relative; margin-bottom: 24px; }
   .ev-dot { position: absolute; left: -56px; top: 18px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--gold); border-radius: 50%; color: var(--maroon); }
-  .ev-card h2 { font-size: 1.7rem; margin-bottom: .3em; }
+  .ev-card h2 { font-size: clamp(1.25rem, 5.9vw, 1.7rem); margin-bottom: .3em; }
   .ev-when { color: var(--saffron); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; margin-bottom: 4px; }
   .ev { scroll-margin-top: 96px; }
   .share { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-weight: 600; text-decoration: none; }
